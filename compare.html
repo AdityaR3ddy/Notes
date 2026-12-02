@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Text Compare</title>
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--text:#1f2328;--muted:#656d76;--border:#d0d7de;--accent:#0969da;
+--del-bg:#ffebe9;--del-hl:#ff8182;--add-bg:#dafbe1;--add-hl:#6fdd8b;--gutter:#f0f2f4;--empty:#f6f8fa;--skip:#ddf4ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0d1117;--surface:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--accent:#58a6ff;
+--del-bg:#3c1618;--del-hl:#8e2a2e;--add-bg:#12301d;--add-hl:#1f6b37;--gutter:#1c2128;--empty:#12161c;--skip:#12263f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0d1117;--surface:#161b22;--text:#e6edf3;--muted:#8b949e;--border:#30363d;--accent:#58a6ff;
+--del-bg:#3c1618;--del-hl:#8e2a2e;--add-bg:#12301d;--add-hl:#1f6b37;--gutter:#1c2128;--empty:#12161c;--skip:#12263f}
+html{scroll-padding-top:60px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{padding:14px 20px 4px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:18px;margin:0}
+.sub{color:var(--muted);font-size:13px}
+main{padding:10px 20px 40px;max-width:1500px;margin:0 auto}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:800px){.inputs{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.phead{display:flex;gap:6px;align-items:center}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px}
+.tagA{background:var(--del-bg);color:var(--text)}.tagB{background:var(--add-bg);color:var(--text)}
+input[type=text]{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-weight:600}
+textarea{width:100%;height:200px;resize:vertical;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow:auto}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.meta{color:var(--muted);font-size:12px}
+button,.btn{font:inherit;padding:5px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:12px 0;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.bar label{display:inline-flex;gap:5px;align-items:center;cursor:pointer;white-space:nowrap}
+.seg{display:inline-flex}.seg button{border-radius:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stats{margin-left:auto;display:flex;gap:10px;align-items:center;font-weight:600}
+.s-a{color:#1a7f37}.s-d{color:#cf222e}.s-m{color:#9a6700}
+@media(prefers-color-scheme:dark){.s-a{color:#3fb950}.s-d{color:#f85149}.s-m{color:#d29922}}
+.result{background:var(--surface);border:1px solid var(--border);border-radius:8px;overflow-x:auto}
+.titles{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);font-weight:600;background:var(--gutter);min-width:600px}
+.titles div{padding:6px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.titles.uni{grid-template-columns:1fr}
+table{border-collapse:collapse;width:100%;min-width:600px;table-layout:fixed;font:12.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+td{vertical-align:top;padding:0 8px;white-space:pre;overflow:hidden}
+.wrap td.c{white-space:pre-wrap;word-break:break-word}
+td.n{width:48px;text-align:right;color:var(--muted);background:var(--gutter);user-select:none;padding:0 6px}
+td.sg{width:20px;text-align:center;user-select:none;color:var(--muted)}
+tr.del td.c.L,tr.mod td.c.L,tr.del td.sg,tr.u-del td.c,tr.u-del td.sg{background:var(--del-bg)}
+tr.add td.c.R,tr.mod td.c.R,tr.add td.sg,tr.u-add td.c,tr.u-add td.sg{background:var(--add-bg)}
+tr.del td.c.R,tr.add td.c.L{background:var(--empty)}
+tr.del td.n.L,tr.mod td.n.L,tr.u-del td.n{background:var(--del-hl);color:var(--text)}
+tr.add td.n.R,tr.mod td.n.R,tr.u-add td.n{background:var(--add-hl);color:var(--text)}
+mark{color:inherit;border-radius:3px}
+mark.d{background:var(--del-hl)}mark.a{background:var(--add-hl)}
+tr.skip td{background:var(--skip);color:var(--muted);padding:3px 10px;white-space:normal}
+tr.skip button{padding:1px 8px;margin-left:8px;font-size:12px}
+tr.cur td.c,tr.cur td.n{box-shadow:inset 0 1px 0 var(--accent),inset 0 -1px 0 var(--accent)}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.ok{padding:14px;text-align:center;font-weight:600;color:#1a7f37}
+</style>
+</head>
+<body>
+<header>
+  <h1>Text Compare</h1>
+  <span class="sub">Paste two texts, name them, and see exactly what changed. Everything stays in your browser.</span>
+  <span style="margin-left:auto"><button id="theme" title="Toggle theme">◐ Theme</button></span>
+</header>
+<main>
+  <div class="inputs">
+    <div class="panel">
+      <div class="phead"><span class="tag tagA">A</span><input type="text" id="nameA" placeholder="Name this text (e.g. Production config)" aria-label="Name of text A"><button data-open="A">Open file</button><button data-clear="A">Clear</button></div>
+      <textarea id="textA" spellcheck="false" placeholder="Paste original text here…"></textarea>
+      <div class="meta" id="metaA"></div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span class="tag tagB">B</span><input type="text" id="nameB" placeholder="Name this text (e.g. Staging config)" aria-label="Name of text B"><button data-open="B">Open file</button><button data-clear="B">Clear</button></div>
+      <textarea id="textB" spellcheck="false" placeholder="Paste changed text here…"></textarea>
+      <div class="meta" id="metaB"></div>
+    </div>
+  </div>
+  <input type="file" id="file" hidden>
+
+  <div class="bar">
+    <button class="primary" id="go">Compare</button>
+    <button id="swap">⇄ Swap</button>
+    <div class="seg"><button id="vSide" class="on">Side by side</button><button id="vUni">Unified</button></div>
+    <label><input type="checkbox" id="oWS"> Ignore whitespace</label>
+    <label><input type="checkbox" id="oCase"> Ignore case</label>
+    <label><input type="checkbox" id="oBlank"> Ignore blank lines</label>
+    <label><input type="checkbox" id="oCtx" checked> Collapse unchanged</label>
+    <label><input type="checkbox" id="oWrap"> Wrap lines</label>
+    <span class="seg"><button id="prev" title="Previous change (p)">↑</button><button id="next" title="Next change (n)">↓</button></span>
+    <button id="copy">Copy diff</button>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="result" id="result"><div class="empty">Paste text in both boxes to see the differences.</div></div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const state={view:'side',expanded:new Set(),rows:[],cur:-1};
+const CTX=3;
+
+/* ---------- persistence ---------- */
+const KEY='textcompare:v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({nA:$('nameA').value,nB:$('nameB').value,tA:$('textA').value,tB:$('textB').value,
+ o:['oWS','oCase','oBlank','oCtx','oWrap'].map(i=>$(i).checked),v:state.view}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
+ $('nameA').value=d.nA||'';$('nameB').value=d.nB||'';$('textA').value=d.tA||'';$('textB').value=d.tB||'';
+ ['oWS','oCase','oBlank','oCtx','oWrap'].forEach((id,i)=>{if(d.o&&d.o[i]!==undefined)$(id).checked=d.o[i]});
+ if(d.v)setView(d.v,true)}catch(e){}}
+
+/* ---------- diff core ---------- */
+function diffSeq(a,b){
+  let s=0;while(s<a.length&&s<b.length&&a[s]===b[s])s++;
+  let ea=a.length,eb=b.length;while(ea>s&&eb>s&&a[ea-1]===b[eb-1]){ea--;eb--}
+  const ops=[];for(let i=0;i<s;i++)ops.push(['eq',i,i]);
+  const n=ea-s,m=eb-s;
+  if(n*m>4e7){for(let i=s;i<ea;i++)ops.push(['del',i,-1]);for(let j=s;j<eb;j++)ops.push(['add',-1,j])}
+  else{
+    const w=m+1,dp=new Uint32Array((n+1)*w);
+    for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)
+      dp[i*w+j]=a[s+i]===b[s+j]?dp[(i+1)*w+j+1]+1:Math.max(dp[(i+1)*w+j],dp[i*w+j+1]);
+    let i=0,j=0;
+    while(i<n&&j<m){
+      if(a[s+i]===b[s+j]){ops.push(['eq',s+i,s+j]);i++;j++}
+      else if(dp[(i+1)*w+j]>=dp[i*w+j+1]){ops.push(['del',s+i,-1]);i++}
+      else{ops.push(['add',-1,s+j]);j++}
+    }
+    while(i<n){ops.push(['del',s+i,-1]);i++}
+    while(j<m){ops.push(['add',-1,s+j]);j++}
+  }
+  for(let k=0;k<a.length-ea;k++)ops.push(['eq',ea+k,eb+k]);
+  return ops;
+}
+const tok=s=>s.match(/\s+|\w+|[^\w\s]/g)||[];
+function wordDiff(a,b,norm){
+  const ta=tok(a),tb=tok(b),ops=diffSeq(ta.map(norm),tb.map(norm));
+  let L='',R='',ld='',rd='';
+  const fl=()=>{if(ld){L+='<mark class="d">'+esc(ld)+'</mark>';ld=''}if(rd){R+='<mark class="a">'+esc(rd)+'</mark>';rd=''}};
+  for(const [t,i,j] of ops){
+    if(t==='eq'){fl();L+=esc(ta[i]);R+=esc(tb[j])}
+    else if(t==='del')ld+=ta[i];else rd+=tb[j];
+  }
+  fl();return [L,R];
+}
+
+function compute(){
+  const ws=$('oWS').checked,cs=$('oCase').checked,bl=$('oBlank').checked;
+  const norm=s=>{if(ws)s=s.replace(/\s+/g,' ').trim();if(cs)s=s.toLowerCase();return s};
+  const prep=t=>{const out=[];t.split(/\r\n|\r|\n/).forEach((x,i)=>{if(bl&&!x.trim())return;out.push({t:x,no:i+1,k:norm(x)})});
+    if(out.length&&out[out.length-1].t===''&&!bl&&t.endsWith('\n'))out.pop();return out};
+  const A=prep($('textA').value),B=prep($('textB').value);
+  const ops=diffSeq(A.map(x=>x.k),B.map(x=>x.k));
+  const rows=[];let dels=[],adds=[];
+  const flush=()=>{
+    const p=Math.min(dels.length,adds.length);
+    for(let k=0;k<p;k++){const [l,r]=wordDiff(A[dels[k]].t,B[adds[k]].t,norm);
+      rows.push({t:'mod',ln:A[dels[k]].no,rn:B[adds[k]].no,l,r})}
+    for(let k=p;k<dels.length;k++)rows.push({t:'del',ln:A[dels[k]].no,l:esc(A[dels[k]].t)});
+    for(let k=p;k<adds.length;k++)rows.push({t:'add',rn:B[adds[k]].no,r:esc(B[adds[k]].t)});
+    dels=[];adds=[];
+  };
+  for(const [t,i,j] of ops){
+    if(t==='eq'){flush();rows.push({t:'eq',ln:A[i].no,rn:B[j].no,l:esc(B[j].t),r:esc(B[j].t),raw:B[j].t})}
+    else if(t==='del')dels.push(i);else adds.push(j);
+  }
+  flush();
+  // raw text for patch
+  rows.forEach(r=>{});
+  state.rows=rows;state.A=A;state.B=B;
+}
+
+/* ---------- rendering ---------- */
+function render(){
+  const rows=state.rows,res=$('result'),oc=$('oCtx').checked;
+  const hasA=$('textA').value.length>0,hasB=$('textB').value.length>0;
+  if(!hasA&&!hasB){res.innerHTML='<div class="empty">Paste text in both boxes to see the differences.</div>';$('stats').innerHTML='';return}
+  let ad=0,de=0,mo=0;rows.forEach(r=>{if(r.t==='add')ad++;else if(r.t==='del')de++;else if(r.t==='mod')mo++});
+  $('stats').innerHTML=`<span class="s-a">+${ad+mo}</span><span class="s-d">−${de+mo}</span><span class="s-m">${mo} modified</span>`;
+  if(!ad&&!de&&!mo){res.innerHTML='<div class="ok">✓ The two texts are identical'+($('oWS').checked||$('oCase').checked||$('oBlank').checked?' (with current ignore options)':'')+'</div>';return}
+  // visibility
+  const keep=rows.map(r=>!oc||r.t!=='eq');
+  if(oc){const near=new Array(rows.length).fill(false);
+    rows.forEach((r,i)=>{if(r.t!=='eq')for(let k=Math.max(0,i-CTX);k<=Math.min(rows.length-1,i+CTX);k++)near[k]=true});
+    for(let i=0;i<rows.length;i++)keep[i]=near[i]||rows[i].t!=='eq'}
+  const uni=state.view==='uni';
+  const nA=esc($('nameA').value||'Text A'),nB=esc($('nameB').value||'Text B');
+  let h=uni?`<div class="titles uni"><div><span class="s-d">−</span> ${nA} &nbsp; <span class="s-a">+</span> ${nB}</div></div>`
+    :`<div class="titles"><div>${nA}</div><div>${nB}</div></div>`;
+  h+='<table class="'+($('oWrap').checked?'wrap':'')+'">'+(uni?'<colgroup><col style="width:48px"><col style="width:48px"><col style="width:20px"><col></colgroup>'
+    :'<colgroup><col style="width:48px"><col><col style="width:48px"><col></colgroup>')+'<tbody>';
+  let prevChg=false,i=0;
+  while(i<rows.length){
+    if(!keep[i]||false){
+      let j=i;while(j<rows.length&&!keep[j])j++;
+      if(state.expanded.has(i)){for(let k=i;k<j;k++)h+=rowHtml(rows[k],uni,false)}
+      else h+=`<tr class="skip"><td colspan="${uni?4:4}">⋯ ${j-i} unchanged line${j-i>1?'s':''}<button data-exp="${i}">Show</button></td></tr>`;
+      prevChg=false;i=j;continue;
+    }
+    const r=rows[i],isChg=r.t!=='eq';
+    h+=rowHtml(r,uni,isChg&&!prevChg);prevChg=isChg;i++;
+  }
+  res.innerHTML=h+'</tbody></table>';
+  state.cur=-1;
+}
+function rowHtml(r,uni,start){
+  const a=start?' data-chg="1"':'';
+  if(!uni){
+    const cls=r.t;
+    return `<tr class="${cls}"${a}><td class="n L">${r.ln??''}</td><td class="c L">${r.l??''}</td><td class="n R">${r.rn??''}</td><td class="c R">${r.r??''}</td></tr>`;
+  }
+  if(r.t==='eq')return `<tr${a}><td class="n">${r.ln}</td><td class="n">${r.rn}</td><td class="sg"> </td><td class="c">${r.l}</td></tr>`;
+  let o='';
+  if(r.t==='del'||r.t==='mod')o+=`<tr class="u-del"${a}><td class="n">${r.ln}</td><td class="n"></td><td class="sg">−</td><td class="c">${r.l}</td></tr>`;
+  if(r.t==='add'||r.t==='mod')o+=`<tr class="u-add"${r.t==='add'?a:''}><td class="n"></td><td class="n">${r.rn}</td><td class="sg">+</td><td class="c">${r.r}</td></tr>`;
+  return o;
+}
+
+/* ---------- actions ---------- */
+function run(){compute();render();updMeta();save()}
+let timer;const lazy=()=>{clearTimeout(timer);timer=setTimeout(run,250);updMeta()};
+function updMeta(){for(const k of['A','B']){const v=$('text'+k).value;
+  $('meta'+k).textContent=v?`${v.split(/\r\n|\r|\n/).length} lines · ${v.length} characters`:'Empty'}}
+function setView(v,quiet){state.view=v;$('vSide').classList.toggle('on',v==='side');$('vUni').classList.toggle('on',v==='uni');if(!quiet){render();save()}}
+function jump(d){
+  const m=[...document.querySelectorAll('#result [data-chg]')];if(!m.length)return;
+  document.querySelectorAll('tr.cur').forEach(e=>e.classList.remove('cur'));
+  state.cur=(state.cur+d+m.length)%m.length;
+  const el=m[state.cur];el.classList.add('cur');
+  el.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function patch(){
+  const out=['--- '+($('nameA').value||'Text A'),'+++ '+($('nameB').value||'Text B')];
+  state.rows.forEach(r=>{
+    const L=r.ln!=null?state.A.find(x=>x.no===r.ln)?.t:'',R=r.rn!=null?state.B.find(x=>x.no===r.rn)?.t:'';
+    if(r.t==='eq')out.push(' '+R);
+    else{if(r.t!=='add')out.push('-'+L);if(r.t!=='del')out.push('+'+R)}
+  });
+  return out.join('\n');
+}
+
+$('go').onclick=run;
+['textA','textB'].forEach(i=>$(i).addEventListener('input',lazy));
+['nameA','nameB'].forEach(i=>$(i).addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{render();save()},200)}));
+['oWS','oCase','oBlank'].forEach(i=>$(i).onchange=run);
+['oCtx','oWrap'].forEach(i=>$(i).onchange=()=>{state.expanded.clear();render();save()});
+$('vSide').onclick=()=>setView('side');$('vUni').onclick=()=>setView('uni');
+$('swap').onclick=()=>{for(const f of['name','text']){const a=$(f+'A'),b=$(f+'B');[a.value,b.value]=[b.value,a.value]}run()};
+$('next').onclick=()=>jump(1);$('prev').onclick=()=>jump(-1);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(patch());$('copy').textContent='Copied ✓'}catch(e){$('copy').textContent='Copy failed'}
+  setTimeout(()=>$('copy').textContent='Copy diff',1500)};
+document.addEventListener('click',e=>{
+  const x=e.target.dataset;
+  if(x.exp!==undefined){state.expanded.add(+x.exp);render()}
+  if(x.clear){$('text'+x.clear).value='';$('name'+x.clear).value='';run()}
+  if(x.open){$('file').dataset.t=x.open;$('file').click()}
+});
+$('file').onchange=e=>{const f=e.target.files[0],t=e.target.dataset.t;if(!f)return;
+  const r=new FileReader();r.onload=()=>{$('text'+t).value=r.result;$('name'+t).value=f.name;run()};r.readAsText(f);e.target.value=''};
+document.addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey)return;
+  if(e.key==='n')jump(1);if(e.key==='p')jump(-1);
+});
+$('theme').onclick=()=>{const r=document.documentElement,dark=getComputedStyle(r).colorScheme.includes('dark');
+  r.dataset.theme=dark?'light':'dark'};
+
+load();updMeta();run();
+</script>
+</body>
+</html>
