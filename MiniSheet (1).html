@@ -1,0 +1,1595 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniSheet</title>
+  <style>
+  *{box-sizing:border-box}
+  :root{
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:#202632;
+    background:#f6f7f9;
+    font-synthesis:none;
+  }
+  html,body{height:100%;margin:0;overflow:hidden}
+  body{min-width:720px;display:flex;flex-direction:column}
+  .topbar{height:62px;flex-shrink:0;background:#fff;border-bottom:1px solid #e6e9ee;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:20px;z-index:5}
+  .brand{display:flex;align-items:center;gap:11px;min-width:170px}
+  .brand-mark{width:34px;height:34px;border-radius:10px;background:#eaf1ff;color:#3269d6;display:grid;place-items:center;font-weight:800}
+  .brand strong{display:block;font-size:15px;letter-spacing:-.2px}
+  .brand small{display:block;color:#89919e;font-size:11px;margin-top:2px}
+  .toolbar{display:flex;align-items:center;gap:7px}
+  .tool,.primary{border:1px solid #e0e4ea;background:#fff;border-radius:8px;padding:8px 11px;font-size:12px;font-weight:650;color:#3d4654;cursor:pointer;white-space:nowrap}
+  .tool:hover{background:#f7f8fa}
+  .tool.subtle{border-color:transparent;color:#657080}
+  .primary{background:#3269d6;color:white;border-color:#3269d6}
+  .primary:hover{background:#285bbf}
+  .link-toggle{display:flex;align-items:center;gap:9px;padding:5px 10px;border:1px solid #e4e8ee;border-radius:9px;cursor:pointer}
+  .toggle-copy b{display:block;font-size:11px}
+  .toggle-copy small{font-size:10px;color:#718096}
+  .link-toggle input{position:absolute;opacity:0;pointer-events:none}
+  .switch{width:31px;height:18px;background:#c4cbd5;border-radius:20px;position:relative;transition:.18s}
+  .switch:after{content:"";position:absolute;width:12px;height:12px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.18s}
+  .link-toggle input:checked+.switch{background:#3269d6}
+  .link-toggle input:checked+.switch:after{transform:translateX(13px)}
+  .toolbar-separator{height:24px;width:1px;background:#e8ebef;margin:0 2px}
+  main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;background:#fff}
+  .sheet-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px 8px;background:#fff;flex-shrink:0}
+  .sheet-bar-left{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
+  .sheet-bar-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+  .sheet-meta{font-size:11px;color:#7b8491;display:flex;align-items:center;gap:7px;white-space:nowrap}
+  .save-dot{width:7px;height:7px;background:#35a875;border-radius:50%}
+  .search-wrap{height:32px;width:240px;border:1px solid #e1e5eb;border-radius:7px;background:#f9fafc;display:flex;align-items:center;padding:0 10px;gap:8px;color:#8a94a2}
+  .search-wrap:focus-within{border-color:#3269d6;background:#fff}
+  .search-wrap input{border:0;outline:0;width:100%;font:inherit;font-size:12px;background:transparent}
+  .hint{font-size:11px;color:#9aa2ad;white-space:nowrap}
+  .text-button{border:0;background:transparent;color:#3269d6;font-size:11px;font-weight:650;cursor:pointer;padding:6px 8px;border-radius:6px}
+  .text-button:hover:not(:disabled){background:#f0f5ff}
+  .text-button:disabled{color:#a8b0bc;cursor:not-allowed}
+  .grid-shell{flex:1;min-height:0;width:100%;background:#fff;border-top:1px solid #e2e6ec;border-bottom:1px solid #e2e6ec;border-radius:0;display:flex;flex-direction:column;overflow:hidden}
+  .grid-scroll{flex:1;min-height:0;width:100%;overflow:auto}
+
+  /* Excel-style Formula / Cell Content Bar */
+  .formula-bar{
+    background:#fff;
+    border-top:1px solid #e8ecf2;
+    border-radius:0;
+    margin:0;
+    display:flex;
+    align-items:stretch;
+    min-height:36px;
+    flex-shrink:0;
+    transition:background .15s;
+  }
+  .formula-bar:focus-within{
+    background:#fcfdff;
+  }
+  .formula-name-box{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:68px;
+    padding:0 10px;
+    font-size:11px;
+    font-weight:700;
+    color:#445063;
+    background:#f9fafc;
+    border-right:1px solid #e8ecf2;
+    border-radius:0;
+    user-select:none;
+    letter-spacing:.2px;
+  }
+  .formula-fx{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 10px;
+    font-family:Georgia, "Times New Roman", serif;
+    font-style:italic;
+    font-weight:700;
+    font-size:13px;
+    color:#7c8899;
+    border-right:1px solid #eef1f5;
+    user-select:none;
+  }
+  .formula-input{
+    flex:1;
+    border:0;
+    outline:0;
+    background:transparent;
+    font:inherit;
+    font-size:12px;
+    line-height:1.45;
+    color:#202632;
+    padding:8px 12px;
+    min-height:35px;
+    max-height:92px;
+    resize:none;
+    overflow-y:auto;
+  }
+  .formula-bar.expanded .formula-input{
+    min-height:108px;
+    max-height:240px;
+  }
+  .formula-input:disabled{
+    background:#fcfcfd;
+    color:#9aa3b0;
+    cursor:not-allowed;
+  }
+  .formula-input::placeholder{
+    color:#9aa3b0;
+  }
+  .formula-expand{
+    border:0;
+    border-left:1px solid #eef1f5;
+    background:transparent;
+    color:#6d7888;
+    width:36px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:0;
+    font-size:12px;
+    flex-shrink:0;
+    transition:background .14s, color .14s;
+  }
+  .formula-expand:hover{
+    background:#f3f6fb;
+    color:#3269d6;
+  }
+
+  table{border-collapse:separate;border-spacing:0;table-layout:fixed}
+  thead th{height:40px;background:#f8f9fb;border-bottom:1px solid #e6e9ee;border-right:1px solid #edf0f3;text-align:left;padding:0 10px 0 12px;font-size:11px;color:#5e6877;font-weight:700;white-space:nowrap;position:sticky;top:0;z-index:4}
+  thead th:first-child{width:48px;text-align:center;color:#a0a7b1;padding:0;left:0;z-index:5}
+  thead th:not(:first-child){min-width:60px}
+  tbody td{height:var(--rh,40px);border-bottom:1px solid #eef0f3;border-right:1px solid #f0f2f5;padding:0 12px;font-size:12px;color:#343d49;position:relative;white-space:pre-wrap;overflow-wrap:anywhere}
+  tbody td:first-child{background:#fafbfc;text-align:center;color:#a0a7b1;font-size:10px;padding:0;width:48px;position:sticky;left:0;z-index:2;border-right:1px solid #e6e9ee}
+  tbody td.cell{cursor:cell}
+  tbody td.cell:hover{box-shadow:inset 0 0 0 999px rgba(50,105,214,.04)}
+  tbody td.selected{outline:2px solid #4779df;outline-offset:-2px;box-shadow:inset 0 0 0 999px rgba(71,121,223,.07);z-index:1}
+  tbody td.editing{padding:0;outline:2px solid #3269d6;outline-offset:-2px;z-index:2}
+  td input.cell-editor,td textarea.cell-editor{width:100%;height:100%;min-height:39px;border:0;outline:0;padding:10px 11px;font:inherit;font-size:12px;color:#202632;background:#fff;resize:vertical}
+  a.cell-link{color:#3269d6;text-decoration:none}
+  a.cell-link:hover{text-decoration:underline}
+  .empty-state{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;color:#87919e}
+  .empty-state[hidden]{display:none}
+  .empty-state h2{font-size:16px;color:#3b4552;margin:12px 0 5px}
+  .empty-state p{font-size:12px;margin:0 0 18px}
+  .empty-icon{font-size:34px;color:#b2c4e8}
+  .statusbar{height:30px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#f8f9fb;color:#7f8896;font-size:11px}
+  .statusbar i{font-style:normal;padding:0 5px}
+
+  /* Cell Color Coding Toolbar Button & Palette Popover */
+  .color-tool{display:inline-flex;align-items:center;gap:6px}
+  .color-swatch-indicator{width:13px;height:13px;border-radius:3px;border:1px solid #cbd3df;background:#fef08a;display:inline-block;flex-shrink:0}
+  .color-popover{
+    position:fixed;
+    z-index:45;
+    width:236px;
+    background:#fff;
+    border:1px solid #d9dfe8;
+    border-radius:10px;
+    box-shadow:0 12px 32px rgba(20, 32, 54, 0.16), 0 2px 6px rgba(20, 32, 54, 0.06);
+    padding:10px;
+    font-size:11px;
+    color:#3a4352;
+    user-select:none;
+  }
+  .color-popover[hidden]{display:none}
+  .color-popover-title{font-weight:700;color:#5e6877;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between}
+  .color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .color-option{
+    border:1px solid #dfe4ec;
+    border-radius:6px;
+    height:30px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    font-weight:700;
+    transition:transform .1s, box-shadow .1s, border-color .1s;
+    padding:0;
+  }
+  .color-option:hover{transform:translateY(-1px);box-shadow:0 2px 6px rgba(20,32,54,.12);border-color:#8fa8db}
+  .color-option.is-clear{background:#fff;color:#5e6877;font-size:10px;font-weight:600}
+  .color-popover-foot{margin-top:8px;padding-top:7px;border-top:1px solid #edf0f4;display:flex;justify-content:space-between;align-items:center}
+
+  /* Excel-style Filter Header Button & Dropdown Popover */
+  .filter-trigger{
+    border:1px solid transparent;
+    background:#eef1f6;
+    color:#5e6877;
+    cursor:pointer;
+    width:22px;
+    height:22px;
+    border-radius:5px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    flex-shrink:0;
+    transition:background .14s, color .14s, border-color .14s;
+  }
+  .filter-trigger:hover{
+    background:#e2e8f2;
+    color:#202632;
+  }
+  .filter-trigger.active{
+    background:#eaf1ff;
+    color:#3269d6;
+    border-color:#bfd4ff;
+  }
+  .filter-trigger.active:hover{
+    background:#dce8ff;
+  }
+  .filter-trigger.open{
+    background:#3269d6;
+    color:#fff;
+    border-color:#3269d6;
+  }
+  .filter-trigger svg{
+    width:12px;
+    height:12px;
+    display:block;
+  }
+
+  .filter-popover{
+    position:fixed;
+    z-index:40;
+    width:264px;
+    background:#fff;
+    border:1px solid #d9dfe8;
+    border-radius:10px;
+    box-shadow:0 12px 32px rgba(20, 32, 54, 0.16), 0 2px 6px rgba(20, 32, 54, 0.06);
+    padding:8px;
+    font-size:12px;
+    color:#2c3543;
+    user-select:none;
+  }
+  .filter-popover[hidden]{display:none}
+  .popover-section{padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid #edf0f4}
+  .popover-sort-btn{
+    width:100%;
+    border:0;
+    background:transparent;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:7px 8px;
+    border-radius:6px;
+    font:inherit;
+    font-size:12px;
+    font-weight:500;
+    color:#343d49;
+    cursor:pointer;
+    text-align:left;
+  }
+  .popover-sort-btn:hover{background:#f3f6fb;color:#3269d6}
+  .popover-sort-badge{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:20px;
+    height:18px;
+    border-radius:4px;
+    background:#eef2f8;
+    color:#4c5a6e;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:-.3px;
+  }
+  .popover-sort-btn:hover .popover-sort-badge{background:#dce7fd;color:#3269d6}
+  .popover-search-wrap{position:relative;margin-bottom:6px}
+  .filter-search{
+    width:100%;
+    border:1px solid #dce1e9;
+    border-radius:6px;
+    padding:7px 9px 7px 28px;
+    font:inherit;
+    font-size:12px;
+    color:#202632;
+    outline:none;
+    background:#fafbfc;
+  }
+  .filter-search:focus{border-color:#3269d6;background:#fff}
+  .popover-search-icon{
+    position:absolute;
+    left:9px;
+    top:50%;
+    transform:translateY(-50%);
+    color:#8e97a4;
+    font-size:12px;
+    pointer-events:none;
+  }
+  .filter-list-box{
+    border:1px solid #e6eaf0;
+    border-radius:6px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .filter-select-all-row{
+    border-bottom:1px solid #edf0f4;
+    background:#f9fafc;
+    padding:2px 6px;
+  }
+  .filter-values{
+    max-height:190px;
+    overflow-y:auto;
+    padding:3px 6px;
+  }
+  .filter-value{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:5px 4px;
+    font-size:12px;
+    color:#3a4352;
+    border-radius:4px;
+    cursor:pointer;
+  }
+  .filter-value:hover{background:#f4f7fc}
+  .filter-value[hidden]{display:none}
+  .filter-value input{accent-color:#3269d6;margin:0;cursor:pointer;flex-shrink:0}
+  .filter-value span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .filter-value.is-blank span{color:#86909e;font-style:italic}
+  .popover-footer{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    padding-top:8px;
+    margin-top:8px;
+    border-top:1px solid #edf0f4;
+  }
+  .popover-footer-right{display:flex;align-items:center;gap:6px}
+  .popover-footer .tool,.popover-footer .primary{padding:6px 11px;font-size:11px;border-radius:6px}
+  .popover-footer .text-button{padding:6px 6px;font-size:11px}
+
+  /* Custom confirmation & alert dialog */
+  .dialog{border:0;border-radius:13px;padding:0;width:min(380px,calc(100vw - 32px));box-shadow:0 18px 60px #15233b33}
+  .dialog::backdrop{background:#17203355}
+  .dialog-body{padding:20px}
+  .dialog-body h2{font-size:15px;margin:0 0 8px;color:#202632}
+  .dialog-body p{font-size:12px;color:#5e6877;margin:0 0 16px;line-height:1.45}
+  .dialog-input{width:100%;border:1px solid #dce1e9;border-radius:7px;padding:8px 10px;font:inherit;font-size:12px;margin-bottom:16px;outline-color:#3269d6}
+  .dialog-actions{display:flex;justify-content:flex-end;gap:8px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#202a38;color:#fff;padding:10px 15px;border-radius:8px;font-size:12px;transition:.2s;z-index:50}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(max-width:900px){
+    .topbar{padding:0 12px}
+    .brand{min-width:auto}
+    .brand small{display:none}
+    .toolbar{gap:5px}
+    .tool,.primary{padding:7px 8px}
+    .toolbar-separator{display:none}
+    .sheet-bar{padding:8px 12px}
+    .statusbar{padding:0 12px}
+    .hint{display:none}
+  }
+
+  /* v1.1: compact long URLs and clearer row/column management */
+  a.cell-link{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  tbody td.row-number{position:relative}
+  .row-number span{display:inline}
+  .header-actions{display:flex;align-items:center;gap:6px;justify-content:space-between}
+
+  /* v1.2: inline headers and selection-based actions */
+  .tool.danger{color:#bd4650;border-color:#f0d9dc;background:#fff}
+  .tool.danger:hover:not(:disabled){background:#fff4f4}
+  .tool:disabled{opacity:.38;cursor:not-allowed}
+  thead th .column-title{display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+  thead th .column-title-input{width:100%;min-width:50px;border:1px solid #3269d6;border-radius:5px;padding:4px 6px;font:inherit;font-size:11px;outline:0}
+  thead th.col-selected{background:#eaf1ff;box-shadow:inset 0 -2px #4779df}
+  tbody td.row-number{cursor:pointer}
+  tbody td.row-number.row-selected{background:#eaf1ff;color:#3269d6;font-weight:700}
+  tbody td.row-number:hover{background:#f0f4fc}
+  tbody td.cell{user-select:text}
+
+  /* v1.3: editable sheet name + resizable columns and rows */
+  .sheet-title{font:inherit;font-size:18px;font-weight:700;letter-spacing:-.4px;color:inherit;margin:0 0 0 -6px;padding:3px 6px;border:1px solid transparent;border-radius:7px;background:transparent;width:min(340px,42vw);outline:0}
+  .sheet-title:hover{border-color:#e1e5eb}
+  .sheet-title:focus{border-color:#3269d6;background:#fff}
+  .col-resizer{position:absolute;right:-3px;top:0;width:7px;height:100%;cursor:col-resize;z-index:3}
+  .row-resizer{position:absolute;left:0;bottom:-3px;width:100%;height:7px;cursor:row-resize;z-index:3}
+  .col-resizer:hover,.row-resizer:hover{background:#3269d680}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">M</div><div><strong>MiniSheet</strong><small>Simple spreadsheet</small></div></div>
+    <div class="toolbar">
+      <button id="addRow" class="tool">＋ Row</button>
+      <button id="addCol" class="tool">＋ Column</button>
+      <button id="filterBtn" class="tool">☷ Filter</button>
+      <button id="cellColorBtn" class="tool color-tool" disabled title="Color code selected cell, row, or column"><span class="color-swatch-indicator" id="activeSwatch"></span><span>Cell color</span></button>
+      <button id="renameColumn" class="tool" disabled>Rename column</button>
+      <button id="deleteSelected" class="tool danger" disabled>Delete selected</button>
+      <label class="link-toggle"><span class="toggle-copy"><b>Links</b><small id="linkState">Enabled</small></span><input id="linksEnabled" type="checkbox" checked><span class="switch"></span></label>
+      <span class="toolbar-separator"></span>
+      <button id="newSheet" class="tool subtle">New</button>
+      <button id="openFile" class="tool subtle">Open</button>
+      <button id="saveFile" class="tool primary">Save file</button>
+      <input id="fileInput" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main>
+    <section class="sheet-bar">
+      <div class="sheet-bar-left">
+        <input id="sheetTitle" class="sheet-title" value="Untitled sheet" aria-label="Sheet name" spellcheck="false" title="Click to rename this sheet">
+        <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Search this sheet…"></div>
+        <button id="clearFilters" class="text-button" hidden>Clear all filters</button>
+      </div>
+      <div class="sheet-bar-right">
+        <span class="hint" id="filterHint">Double-click cell to edit · Drag edges to resize</span>
+        <div class="sheet-meta"><span class="save-dot"></span><span id="saveStatus">Saved in this browser</span></div>
+      </div>
+    </section>
+    <section class="formula-bar" id="formulaBar" aria-label="Cell content bar">
+      <div class="formula-name-box" id="cellRef" title="Selected cell reference">—</div>
+      <div class="formula-fx" title="Cell content">fx</div>
+      <textarea id="formulaInput" class="formula-input" rows="1" placeholder="Select a cell to view or edit its full contents…" disabled></textarea>
+      <button type="button" id="formulaExpand" class="formula-expand" title="Expand or collapse cell content bar" aria-label="Expand cell content bar">⌄</button>
+    </section>
+    <section class="grid-shell">
+      <div class="grid-scroll" id="gridScroll">
+        <table id="sheetGrid" aria-label="Spreadsheet"><thead></thead><tbody></tbody></table>
+      </div>
+      <div class="empty-state" id="emptyState" hidden><div class="empty-icon">▦</div><h2>Your sheet is empty</h2><p>Add a row or paste data to get started.</p><button class="primary" id="emptyAdd">＋ Add first row</button></div>
+    </section>
+    <footer class="statusbar"><span id="dimensions">5 rows · 4 columns</span><span>MiniSheet <i>•</i> Your data stays on this device</span></footer>
+  </main>
+
+  <!-- Cell Color Coding Palette Popover -->
+  <div id="colorPopover" class="color-popover" role="dialog" aria-label="Cell color palette" hidden>
+    <div class="color-popover-title">
+      <span>Cell fill color</span>
+      <span id="colorTargetLabel" style="font-weight:500;color:#89919e">Selection</span>
+    </div>
+    <div class="color-grid" id="colorPaletteGrid"></div>
+    <div class="color-popover-foot">
+      <span style="color:#89919e">Applies to selection</span>
+      <button type="button" class="text-button" id="clearCellColorBtn" style="padding:3px 6px">Reset color</button>
+    </div>
+  </div>
+
+  <!-- Excel-style anchored column filter dropdown popover -->
+  <div id="filterPopover" class="filter-popover" role="dialog" aria-label="Filter and sort column" hidden>
+    <div class="popover-section">
+      <button type="button" class="popover-sort-btn" id="sortAscBtn">
+        <span class="popover-sort-badge">A↓Z</span>
+        <span>Sort A → Z</span>
+      </button>
+      <button type="button" class="popover-sort-btn" id="sortDescBtn">
+        <span class="popover-sort-badge">Z↓A</span>
+        <span>Sort Z → A</span>
+      </button>
+    </div>
+    <div class="popover-search-wrap">
+      <span class="popover-search-icon">⌕</span>
+      <input id="filterSearch" class="filter-search" type="text" placeholder="Search values…" autocomplete="off">
+    </div>
+    <div class="filter-list-box">
+      <div class="filter-select-all-row">
+        <label class="filter-value">
+          <input type="checkbox" id="selectAllCheckbox" checked>
+          <span><strong>(Select All)</strong></span>
+        </label>
+      </div>
+      <div id="filterValues" class="filter-values"></div>
+    </div>
+    <div class="popover-footer">
+      <button type="button" class="text-button" id="clearColFilter">Clear Filter</button>
+      <div class="popover-footer-right">
+        <button type="button" class="tool" id="cancelFilter">Cancel</button>
+        <button type="button" class="primary" id="applyFilter">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom modal for confirmations, alerts, and column naming -->
+  <dialog id="promptDialog" class="dialog">
+    <div class="dialog-body">
+      <h2 id="promptTitle">Confirm</h2>
+      <p id="promptMessage"></p>
+      <input id="promptInput" class="dialog-input" hidden>
+      <div class="dialog-actions">
+        <button type="button" class="tool" id="promptCancel">Cancel</button>
+        <button type="button" class="primary" id="promptOk">OK</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const DEFAULT_W = 180, DEFAULT_H = 42;
+    const defaultData = () => ({
+      title: "Untitled sheet",
+      columns: ["Column 1", "Column 2", "Column 3", "Column 4"],
+      rows: Array.from({length:5}, () => ["","","",""]),
+      widths: [DEFAULT_W,DEFAULT_W,DEFAULT_W,DEFAULT_W],
+      heights: {},
+      colors: {}
+    });
+
+    // Ensure column widths, row heights, and cell colors exist for legacy drafts
+    function fix(d){
+      d.widths = Array.isArray(d.widths) && d.widths.length === d.columns.length ? d.widths.map(Number) : d.columns.map(() => DEFAULT_W);
+      d.heights = d.heights && typeof d.heights === "object" && !Array.isArray(d.heights) ? d.heights : {};
+      d.colors = d.colors && typeof d.colors === "object" && !Array.isArray(d.colors) ? d.colors : {};
+      return d;
+    }
+
+    const CELL_PALETTE = [
+      { name: "None", bg: "", fg: "" },
+      { name: "Soft Yellow", bg: "#fef9c3", fg: "#713f12" },
+      { name: "Mint Green", bg: "#dcfce7", fg: "#14532d" },
+      { name: "Sky Blue", bg: "#dbeafe", fg: "#1e3a8a" },
+      { name: "Rose Red", bg: "#fee2e2", fg: "#7f1d1d" },
+      { name: "Soft Purple", bg: "#f3e8ff", fg: "#581c87" },
+      { name: "Warm Orange", bg: "#ffedd5", fg: "#7c2d12" },
+      { name: "Cool Gray", bg: "#f1f5f9", fg: "#334155" },
+      { name: "Teal", bg: "#ccfbf1", fg: "#134e4a" },
+      { name: "Amber", bg: "#fde68a", fg: "#78350f" },
+      { name: "Indigo", bg: "#e0e7ff", fg: "#312e81" },
+      { name: "Pink", bg: "#fce7f3", fg: "#831843" }
+    ];
+    let lastChosenColor = CELL_PALETTE[1];
+
+    let data = fix(loadDraft() || defaultData());
+    let selected = null, editing = false, activeFilterCol = null;
+    let selectedRows = new Set(), selectedCols = new Set(), selectionType = null;
+    let filters = {};
+    const grid = $("sheetGrid");
+    const popover = $("filterPopover");
+    const colorPopover = $("colorPopover");
+
+    function loadDraft(){
+      try {
+        const raw = localStorage.getItem("minisheet-draft-v1");
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+    function persist(){
+      try {
+        localStorage.setItem("minisheet-draft-v1", JSON.stringify(data));
+        $("saveStatus").textContent = "Saved in this browser";
+      } catch {
+        $("saveStatus").textContent = "Browser storage unavailable";
+      }
+    }
+    function toast(message){
+      const t = $("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => t.classList.remove("show"), 2100);
+    }
+    function escapeHtml(s){
+      return String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+    }
+    function isUrl(s){
+      return /^https?:\/\/\S+$/i.test(String(s || "").trim());
+    }
+    function colIndexToLetter(index){
+      let label = "", n = index;
+      while (n >= 0) {
+        label = String.fromCharCode((n % 26) + 65) + label;
+        n = Math.floor(n / 26) - 1;
+      }
+      return label;
+    }
+    function formatCellDisplay(value){
+      const str = String(value ?? "");
+      return isUrl(str) && $("linksEnabled").checked
+        ? `<a class="cell-link" title="${escapeHtml(str)}" href="${escapeHtml(str)}" target="_blank" rel="noopener noreferrer">${escapeHtml(str)}</a>`
+        : escapeHtml(str);
+    }
+
+    let formulaOriginalValue = "";
+    function syncFormulaBar(){
+      const bar = $("formulaBar");
+      const ref = $("cellRef");
+      const input = $("formulaInput");
+      if (selectionType === "cell" && selected && data.rows[selected.row] && selected.col < data.columns.length) {
+        const coord = `${colIndexToLetter(selected.col)}${selected.row + 1}`;
+        const colName = data.columns[selected.col] || "";
+        ref.textContent = coord;
+        ref.title = `${coord} (${colName})`;
+        const rawVal = String(data.rows[selected.row][selected.col] ?? "");
+        formulaOriginalValue = rawVal;
+        input.disabled = false;
+        if (document.activeElement !== input) {
+          input.value = rawVal;
+        }
+        autoSizeFormulaInput();
+      } else if (selectionType === "column" && selectedCols.size) {
+        const cols = [...selectedCols].sort((a, b) => a - b);
+        const label = cols.length === 1 ? `${colIndexToLetter(cols[0])}:${colIndexToLetter(cols[0])}` : `${cols.length} cols`;
+        ref.textContent = label;
+        ref.title = cols.length === 1 ? data.columns[cols[0]] : `${cols.length} columns selected`;
+        input.value = "";
+        input.disabled = true;
+        autoSizeFormulaInput();
+      } else if (selectionType === "row" && selectedRows.size) {
+        const rows = [...selectedRows].sort((a, b) => a - b);
+        const label = rows.length === 1 ? `${rows[0] + 1}:${rows[0] + 1}` : `${rows.length} rows`;
+        ref.textContent = label;
+        ref.title = rows.length === 1 ? `Row ${rows[0] + 1}` : `${rows.length} rows selected`;
+        input.value = "";
+        input.disabled = true;
+        autoSizeFormulaInput();
+      } else {
+        ref.textContent = "—";
+        ref.title = "Selected cell reference";
+        input.value = "";
+        input.disabled = true;
+        autoSizeFormulaInput();
+      }
+    }
+
+    function autoSizeFormulaInput(){
+      const input = $("formulaInput");
+      const expanded = $("formulaBar").classList.contains("expanded");
+      input.style.height = "auto";
+      if (expanded) {
+        input.style.height = Math.max(108, Math.min(240, input.scrollHeight)) + "px";
+      } else {
+        input.style.height = Math.max(36, Math.min(92, input.scrollHeight)) + "px";
+      }
+    }
+
+    // Non-blocking custom dialog helper (replaces native confirm/alert/prompt)
+    function showDialog({ title, message, showInput = false, defaultValue = "", showCancel = true, okLabel = "OK" }){
+      return new Promise(resolve => {
+        const dlg = $("promptDialog");
+        const input = $("promptInput");
+        const cancelBtn = $("promptCancel");
+        const okBtn = $("promptOk");
+        $("promptTitle").textContent = title;
+        $("promptMessage").textContent = message;
+        input.hidden = !showInput;
+        input.value = defaultValue;
+        cancelBtn.hidden = !showCancel;
+        okBtn.textContent = okLabel;
+
+        const cleanup = result => {
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          input.removeEventListener("keydown", onKey);
+          dlg.removeEventListener("cancel", onCancel);
+          if (dlg.open) dlg.close();
+          resolve(result);
+        };
+        const onOk = () => cleanup(showInput ? input.value : true);
+        const onCancel = e => { if (e) e.preventDefault(); cleanup(showInput ? null : false); };
+        const onKey = e => {
+          if (e.key === "Enter") { e.preventDefault(); onOk(); }
+        };
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+        input.addEventListener("keydown", onKey);
+        dlg.addEventListener("cancel", onCancel);
+        dlg.showModal();
+        if (showInput) { input.focus(); input.select(); }
+        else { okBtn.focus(); }
+      });
+    }
+
+    function visibleRows(){
+      const q = $("searchInput").value.trim().toLowerCase();
+      const colCount = data.columns.length;
+      return data.rows.map((row, index) => ({row, index})).filter(({row}) => {
+        for (let c = 0; c < colCount; c++) {
+          const allowed = filters[c];
+          if (allowed !== undefined) {
+            const cellVal = String(row[c] ?? "");
+            if (!allowed.has(cellVal)) return false;
+          }
+        }
+        if (!q) return true;
+        for (let c = 0; c < colCount; c++) {
+          if (String(row[c] ?? "").toLowerCase().includes(q)) return true;
+        }
+        return false;
+      });
+    }
+
+    function fitTable(){
+      grid.style.width = (48 + data.widths.reduce((s, w) => s + w, 0)) + "px";
+    }
+
+    // Excel-style filter icon SVG (funnel when filtered, chevron when unfiltered)
+    function filterIconSvg(isActive){
+      if (isActive) {
+        return `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1.5 2.5h13l-5 5.8v4.2l-3 1.5V8.3l-5-5.8z"/></svg>`;
+      }
+      return `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>`;
+    }
+
+    function render(){
+      if (document.activeElement !== $("sheetTitle")) $("sheetTitle").value = data.title;
+      document.title = data.title + " – MiniSheet";
+      const head = grid.querySelector("thead"), body = grid.querySelector("tbody");
+      head.innerHTML = `<tr><th style="width:48px">#</th>` + data.columns.map((c, i) => {
+        const isFiltered = filters[i] !== undefined;
+        const isOpen = !popover.hidden && activeFilterCol === i;
+        return `<th data-column-header="${i}" style="width:${data.widths[i]}px" class="${selectedCols.has(i) ? "col-selected" : ""}">
+          <div class="header-actions">
+            <span class="column-title" data-rename-col="${i}" title="Double-click to rename">${escapeHtml(c)}</span>
+            <button type="button" class="filter-trigger ${isFiltered ? "active" : ""} ${isOpen ? "open" : ""}" data-filter="${i}" title="${isFiltered ? `Filtered: ${escapeHtml(c)}` : `Filter & sort ${escapeHtml(c)}`}" aria-label="Filter ${escapeHtml(c)}">${filterIconSvg(isFiltered)}</button>
+          </div>
+          <i class="col-resizer" data-rc="${i}" title="Drag to resize · double-click to reset"></i>
+        </th>`;
+      }).join("") + `</tr>`;
+      fitTable();
+
+      const rows = visibleRows();
+      body.innerHTML = rows.map(({row, index}) => `<tr style="--rh:${data.heights[index] || DEFAULT_H}px"><td class="row-number ${selectedRows.has(index) ? "row-selected" : ""}" data-select-row="${index}" title="Select row">${index + 1}<i class="row-resizer" data-rr="${index}" title="Drag to resize · double-click to reset"></i></td>${data.columns.map((_, col) => {
+        const value = String(row[col] ?? "");
+        const isSel = selectionType === "cell" && selected && selected.row === index && selected.col === col;
+        const cellColor = data.colors[`${index},${col}`];
+        const colorStyle = cellColor && cellColor.bg
+          ? `style="background-color:${escapeHtml(cellColor.bg)};${cellColor.fg ? `color:${escapeHtml(cellColor.fg)};` : ""}"`
+          : "";
+        return `<td class="cell ${isSel ? "selected" : ""}" tabindex="0" data-row="${index}" data-col="${col}" ${colorStyle}>${formatCellDisplay(value)}</td>`;
+      }).join("")}</tr>`).join("");
+
+      const hasFilter = Object.keys(filters).length > 0 || $("searchInput").value.trim() !== "";
+      $("dimensions").textContent = hasFilter
+        ? `${rows.length} of ${data.rows.length} rows · ${data.columns.length} columns`
+        : `${data.rows.length} rows · ${data.columns.length} columns`;
+      $("emptyState").hidden = data.rows.length !== 0;
+      $("gridScroll").style.display = data.rows.length ? "flex" : "none";
+      $("clearFilters").hidden = !hasFilter;
+      syncFormulaBar();
+
+      document.querySelectorAll("[data-filter]").forEach(btn => btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const col = Number(btn.dataset.filter);
+        if (!popover.hidden && activeFilterCol === col) {
+          closeFilterPopover();
+        } else {
+          openFilter(col);
+        }
+      }));
+
+      document.querySelectorAll("[data-column-header]").forEach(th => th.addEventListener("click", e => {
+        if (e.target.closest("button") || e.target.closest(".col-resizer")) return;
+        const col = Number(th.dataset.columnHeader);
+        if (e.shiftKey && selectionType === "column" && selectedCols.size) {
+          const anchor = [...selectedCols][0];
+          selectedCols = new Set(Array.from({length: Math.abs(col - anchor) + 1}, (_, k) => Math.min(col, anchor) + k));
+        } else {
+          selectedCols = new Set([col]);
+        }
+        selectedRows.clear();
+        selectionType = "column";
+        updateSelectionUI();
+        renderSelectionOnly();
+        syncFormulaBar();
+      }));
+
+      document.querySelectorAll("[data-rename-col]").forEach(span => span.addEventListener("dblclick", e => {
+        e.stopPropagation();
+        closeFilterPopover();
+        renameColumnInline(Number(span.dataset.renameCol));
+      }));
+
+      body.querySelectorAll("[data-select-row]").forEach(td => td.addEventListener("click", e => {
+        if (e.target.closest(".row-resizer")) return;
+        const row = Number(td.dataset.selectRow);
+        if (e.shiftKey && selectionType === "row" && selectedRows.size) {
+          const anchor = [...selectedRows][0];
+          selectedRows = new Set(Array.from({length: Math.abs(row - anchor) + 1}, (_, k) => Math.min(row, anchor) + k));
+        } else {
+          selectedRows = new Set([row]);
+        }
+        selectedCols.clear();
+        selectionType = "row";
+        updateSelectionUI();
+        renderSelectionOnly();
+        syncFormulaBar();
+      }));
+
+      body.querySelectorAll("td.cell").forEach(cell => {
+        cell.addEventListener("click", e => {
+          if ($("linksEnabled").checked && e.target.closest("a")) return;
+          selectCell(cell);
+        });
+        cell.addEventListener("dblclick", () => startEdit(cell));
+        cell.addEventListener("keydown", handleCellKey);
+      });
+    }
+
+    function renameColumnInline(col){
+      const span = grid.querySelector(`[data-rename-col="${col}"]`);
+      if (!span) return;
+      const input = document.createElement("input");
+      input.className = "column-title-input";
+      input.value = data.columns[col];
+      span.replaceWith(input);
+      input.focus();
+      input.select();
+      let finished = false;
+      const finish = save => {
+        if (finished) return;
+        finished = true;
+        if (save) {
+          const value = input.value.trim();
+          if (value) data.columns[col] = value;
+          persist();
+        }
+        render();
+        if (save) toast("Column renamed");
+      };
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") { e.preventDefault(); finish(true); }
+        if (e.key === "Escape") { e.preventDefault(); finish(false); }
+      });
+      input.addEventListener("blur", () => finish(true));
+    }
+
+    function updateSelectionUI(){
+      $("renameColumn").disabled = selectionType !== "column" || selectedCols.size !== 1;
+      $("deleteSelected").disabled = !selectionType || (!selectedRows.size && !selectedCols.size);
+      $("deleteSelected").textContent = selectedRows.size > 1 ? "Delete rows" : selectedCols.size > 1 ? "Delete columns" : selectedRows.size ? "Delete row" : "Delete column";
+      const hasAnySelection = (selectionType === "cell" && selected !== null)
+        || (selectionType === "row" && selectedRows.size > 0)
+        || (selectionType === "column" && selectedCols.size > 0);
+      $("cellColorBtn").disabled = !hasAnySelection;
+    }
+
+    function renderSelectionOnly(){
+      grid.querySelectorAll("[data-column-header]").forEach(th => th.classList.toggle("col-selected", selectedCols.has(Number(th.dataset.columnHeader))));
+      grid.querySelectorAll("[data-select-row]").forEach(td => td.classList.toggle("row-selected", selectedRows.has(Number(td.dataset.selectRow))));
+    }
+
+    async function deleteSelection(){
+      if (selectionType === "row" && selectedRows.size) {
+        const count = selectedRows.size;
+        const ok = await showDialog({
+          title: `Delete ${count === 1 ? "row" : "rows"}`,
+          message: `Delete ${count} selected row${count === 1 ? "" : "s"}?`,
+          okLabel: "Delete"
+        });
+        if (!ok) return;
+        const gone = new Set(selectedRows), nh = {}, nc = {};
+        Object.keys(data.heights).forEach(k => {
+          k = +k;
+          if (gone.has(k)) return;
+          let s = 0;
+          gone.forEach(d => { if (d < k) s++; });
+          nh[k - s] = data.heights[k];
+        });
+        Object.keys(data.colors).forEach(key => {
+          const [rStr, cStr] = key.split(",");
+          const r = +rStr;
+          if (gone.has(r)) return;
+          let s = 0;
+          gone.forEach(d => { if (d < r) s++; });
+          nc[`${r - s},${cStr}`] = data.colors[key];
+        });
+        data.heights = nh;
+        data.colors = nc;
+        [...selectedRows].sort((a, b) => b - a).forEach(i => data.rows.splice(i, 1));
+        selectedRows.clear();
+        selectionType = null;
+        persist();
+        render();
+        updateSelectionUI();
+        syncFormulaBar();
+        toast(`${count} row${count === 1 ? "" : "s"} deleted`);
+      } else if (selectionType === "column" && selectedCols.size) {
+        if (data.columns.length - selectedCols.size < 1) {
+          await showDialog({
+            title: "Cannot delete column",
+            message: "A sheet must have at least one column.",
+            showCancel: false
+          });
+          return;
+        }
+        const count = selectedCols.size;
+        const ok = await showDialog({
+          title: `Delete ${count === 1 ? "column" : "columns"}`,
+          message: `Delete ${count} selected column${count === 1 ? "" : "s"} and their cell contents?`,
+          okLabel: "Delete"
+        });
+        if (!ok) return;
+        const goneCols = new Set(selectedCols), nextColors = {};
+        Object.keys(data.colors).forEach(key => {
+          const [rStr, cStr] = key.split(",");
+          const c = +cStr;
+          if (goneCols.has(c)) return;
+          let shift = 0;
+          goneCols.forEach(d => { if (d < c) shift++; });
+          nextColors[`${rStr},${c - shift}`] = data.colors[key];
+        });
+        data.colors = nextColors;
+        [...selectedCols].sort((a, b) => b - a).forEach(i => {
+          data.columns.splice(i, 1);
+          data.widths.splice(i, 1);
+          data.rows.forEach(row => row.splice(i, 1));
+        });
+        filters = {};
+        selectedCols.clear();
+        selectionType = null;
+        persist();
+        render();
+        updateSelectionUI();
+        syncFormulaBar();
+        toast(`${count} column${count === 1 ? "" : "s"} deleted`);
+      }
+    }
+
+    function selectCell(cell){
+      document.querySelectorAll("td.selected").forEach(x => x.classList.remove("selected"));
+      cell.classList.add("selected");
+      selected = {row: +cell.dataset.row, col: +cell.dataset.col};
+      selectedRows.clear();
+      selectedCols.clear();
+      selectionType = "cell";
+      updateSelectionUI();
+      renderSelectionOnly();
+      syncFormulaBar();
+    }
+
+    function startEdit(cell){
+      if (editing) return;
+      closeFilterPopover();
+      selectCell(cell);
+      editing = true;
+      const {row, col} = selected, value = data.rows[row][col] ?? "";
+      cell.classList.add("editing");
+      cell.innerHTML = "";
+      const editor = document.createElement(value.length > 75 ? "textarea" : "input");
+      editor.className = "cell-editor";
+      editor.value = value;
+      editor.setAttribute("aria-label", "Edit cell");
+      cell.appendChild(editor);
+      editor.focus();
+      editor.select();
+      editor.addEventListener("input", () => {
+        $("formulaInput").value = editor.value;
+        autoSizeFormulaInput();
+      });
+      const finish = save => {
+        if (!editing) return;
+        editing = false;
+        if (save) { data.rows[row][col] = editor.value; persist(); }
+        render();
+        const next = grid.querySelector(`td[data-row="${row}"][data-col="${col}"]`);
+        if (next) selectCell(next);
+      };
+      editor.addEventListener("blur", () => finish(true));
+      editor.addEventListener("keydown", e => {
+        if (e.key === "Escape") { e.preventDefault(); finish(false); }
+        else if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); finish(true); }
+      });
+    }
+
+    // Two-way live editing inside the Excel-style Formula / Cell Content Bar
+    $("formulaInput").addEventListener("focus", () => {
+      if (selectionType === "cell" && selected && data.rows[selected.row]) {
+        formulaOriginalValue = String(data.rows[selected.row][selected.col] ?? "");
+      }
+    });
+
+    $("formulaInput").addEventListener("input", e => {
+      autoSizeFormulaInput();
+      if (selectionType !== "cell" || !selected || !data.rows[selected.row]) return;
+      const val = e.target.value;
+      data.rows[selected.row][selected.col] = val;
+      const td = grid.querySelector(`td[data-row="${selected.row}"][data-col="${selected.col}"]`);
+      if (td && !td.classList.contains("editing")) {
+        td.innerHTML = formatCellDisplay(val);
+      }
+      persist();
+    });
+
+    $("formulaInput").addEventListener("keydown", e => {
+      if (selectionType !== "cell" || !selected || !data.rows[selected.row]) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        data.rows[selected.row][selected.col] = formulaOriginalValue;
+        $("formulaInput").value = formulaOriginalValue;
+        autoSizeFormulaInput();
+        persist();
+        render();
+        const td = grid.querySelector(`td[data-row="${selected.row}"][data-col="${selected.col}"]`);
+        if (td) { td.focus(); selectCell(td); }
+      } else if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        persist();
+        const nextRow = Math.min(data.rows.length - 1, selected.row + 1);
+        const col = selected.col;
+        render();
+        const target = grid.querySelector(`td[data-row="${nextRow}"][data-col="${col}"]`);
+        if (target) { target.focus(); selectCell(target); }
+      }
+    });
+
+    $("formulaInput").addEventListener("blur", () => {
+      if (selectionType === "cell" && selected && data.rows[selected.row]) {
+        persist();
+        // Re-render if active filters/search exist so filtered views stay accurate after editing
+        if (Object.keys(filters).length || $("searchInput").value.trim()) {
+          render();
+        }
+      }
+    });
+
+    $("formulaExpand").addEventListener("click", () => {
+      const bar = $("formulaBar");
+      const expanded = bar.classList.toggle("expanded");
+      $("formulaExpand").textContent = expanded ? "⌃" : "⌄";
+      autoSizeFormulaInput();
+    });
+
+    function handleCellKey(e){
+      const cell = e.currentTarget;
+      if (e.key === "Enter" || e.key === "F2") {
+        e.preventDefault();
+        startEdit(cell);
+      } else if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        const r = +cell.dataset.row, c = +cell.dataset.col;
+        const nr = Math.max(0, Math.min(data.rows.length - 1, r + (e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0)));
+        const nc = Math.max(0, Math.min(data.columns.length - 1, c + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0)));
+        const target = grid.querySelector(`td[data-row="${nr}"][data-col="${nc}"]`);
+        if (target) { target.tabIndex = 0; target.focus(); selectCell(target); }
+      }
+    }
+
+    function addRow(){
+      closeFilterPopover();
+      data.rows.push(Array(data.columns.length).fill(""));
+      persist();
+      render();
+      toast("Row added");
+    }
+
+    async function addCol(){
+      closeFilterPopover();
+      const name = await showDialog({
+        title: "Add column",
+        message: "Enter a name for the new column:",
+        showInput: true,
+        defaultValue: `Column ${data.columns.length + 1}`,
+        okLabel: "Add"
+      });
+      if (name === null) return;
+      data.columns.push(name.trim() || `Column ${data.columns.length + 1}`);
+      data.widths.push(DEFAULT_W);
+      data.rows.forEach(r => r.push(""));
+      persist();
+      render();
+      toast("Column added");
+    }
+
+    /* =========================================================================
+       Excel-style Anchored Column Filter & Sort Dropdown Popover
+       ========================================================================= */
+
+    function positionFilterPopover(col){
+      const trigger = grid.querySelector(`[data-filter="${col}"]`);
+      if (!trigger) {
+        closeFilterPopover();
+        return;
+      }
+      // Ensure horizontal scroll brings column trigger into view if partially clipped
+      const scrollBox = $("gridScroll");
+      const boxRect = scrollBox.getBoundingClientRect();
+      const btnRect = trigger.getBoundingClientRect();
+      if (btnRect.right > boxRect.right) {
+        scrollBox.scrollLeft += (btnRect.right - boxRect.right + 16);
+      } else if (btnRect.left < boxRect.left + 48) {
+        scrollBox.scrollLeft -= (boxRect.left + 48 - btnRect.left + 16);
+      }
+
+      const rect = trigger.getBoundingClientRect();
+      const popoverWidth = popover.offsetWidth || 264;
+      const popoverHeight = popover.offsetHeight || 340;
+
+      // Align right edge of popover with right edge of filter button, clamped inside viewport
+      const left = Math.max(8, Math.min(rect.right - popoverWidth, window.innerWidth - popoverWidth - 8));
+      let top = rect.bottom + 4;
+      if (top + popoverHeight > window.innerHeight - 8 && rect.top - popoverHeight - 4 > 8) {
+        top = rect.top - popoverHeight - 4;
+      }
+
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(top)}px`;
+    }
+
+    function updateSelectAllState(){
+      const boxes = [...$("filterValues").querySelectorAll("input[type='checkbox']")];
+      const master = $("selectAllCheckbox");
+      if (!boxes.length) {
+        master.checked = false;
+        master.indeterminate = false;
+        return;
+      }
+      const checkedCount = boxes.filter(b => b.checked).length;
+      master.checked = checkedCount === boxes.length;
+      master.indeterminate = checkedCount > 0 && checkedCount < boxes.length;
+    }
+
+    function openFilter(col){
+      if (col < 0 || col >= data.columns.length) return;
+      activeFilterCol = col;
+
+      // Build unique sorted list of values in this column (blanks at bottom like Excel)
+      const values = [...new Set(data.rows.map(r => String(r[col] ?? "")))].sort((a, b) => {
+        if (a === "" && b !== "") return 1;
+        if (b === "" && a !== "") return -1;
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+      });
+
+      $("filterSearch").value = "";
+      const selectedValues = filters[col] || new Set(values);
+      $("filterValues").innerHTML = values.map(v => {
+        const isBlank = v === "";
+        return `<label class="filter-value ${isBlank ? "is-blank" : ""}">
+          <input type="checkbox" value="${escapeHtml(v)}" ${selectedValues.has(v) ? "checked" : ""}>
+          <span title="${escapeHtml(isBlank ? "(Blanks)" : v)}">${escapeHtml(isBlank ? "(Blanks)" : v)}</span>
+        </label>`;
+      }).join("") || `<div class="hint" style="padding:10px 6px">No values in this column.</div>`;
+
+      $("clearColFilter").disabled = filters[col] === undefined;
+      updateSelectAllState();
+
+      // Highlight active open trigger button
+      grid.querySelectorAll("[data-filter]").forEach(btn => {
+        btn.classList.toggle("open", Number(btn.dataset.filter) === col);
+      });
+
+      closeColorPopover();
+      popover.hidden = false;
+      positionFilterPopover(col);
+      $("filterSearch").focus();
+    }
+
+    function closeFilterPopover(){
+      if (!popover.hidden) {
+        popover.hidden = true;
+      }
+      activeFilterCol = null;
+      grid.querySelectorAll("[data-filter].open").forEach(btn => btn.classList.remove("open"));
+    }
+
+    // Sort column A->Z or Z->A while preserving custom row heights and cell colors on moved rows
+    function sortColumn(col, direction){
+      if (col === null || col === undefined) return;
+      const indexed = data.rows.map((row, idx) => {
+        const rowColors = {};
+        for (let c = 0; c < data.columns.length; c++) {
+          if (data.colors[`${idx},${c}`]) {
+            rowColors[c] = data.colors[`${idx},${c}`];
+          }
+        }
+        return {
+          row,
+          height: data.heights[idx],
+          rowColors
+        };
+      });
+
+      indexed.sort((a, b) => {
+        const va = String(a.row[col] ?? "");
+        const vb = String(b.row[col] ?? "");
+        // Keep empty cells at the bottom in both ascending and descending sorts (Excel behavior)
+        if (va === "" && vb !== "") return 1;
+        if (vb === "" && va !== "") return -1;
+        const cmp = va.localeCompare(vb, undefined, { numeric: true, sensitivity: "base" });
+        return direction === "asc" ? cmp : -cmp;
+      });
+
+      const nextHeights = {};
+      const nextColors = {};
+      indexed.forEach((item, newIdx) => {
+        data.rows[newIdx] = item.row;
+        if (item.height !== undefined) {
+          nextHeights[newIdx] = item.height;
+        }
+        Object.keys(item.rowColors).forEach(c => {
+          nextColors[`${newIdx},${c}`] = item.rowColors[c];
+        });
+      });
+      data.heights = nextHeights;
+      data.colors = nextColors;
+
+      closeFilterPopover();
+      persist();
+      render();
+      toast(`Sorted ${data.columns[col]} (${direction === "asc" ? "A → Z" : "Z → A"})`);
+    }
+
+    $("sortAscBtn").addEventListener("click", () => sortColumn(activeFilterCol, "asc"));
+    $("sortDescBtn").addEventListener("click", () => sortColumn(activeFilterCol, "desc"));
+
+    $("filterSearch").addEventListener("input", () => {
+      const q = $("filterSearch").value.toLowerCase();
+      $("filterValues").querySelectorAll(".filter-value").forEach(el => {
+        el.hidden = !el.textContent.toLowerCase().includes(q);
+      });
+    });
+
+    $("selectAllCheckbox").addEventListener("change", e => {
+      const checked = e.target.checked;
+      // Only toggle visible items if user has typed a search query, or all items otherwise
+      const visibleLabels = [...$("filterValues").querySelectorAll(".filter-value")].filter(el => !el.hidden);
+      visibleLabels.forEach(label => {
+        const cb = label.querySelector("input[type='checkbox']");
+        if (cb) cb.checked = checked;
+      });
+      updateSelectAllState();
+    });
+
+    $("filterValues").addEventListener("change", e => {
+      if (e.target.matches("input[type='checkbox']")) {
+        updateSelectAllState();
+      }
+    });
+
+    $("clearColFilter").addEventListener("click", () => {
+      if (activeFilterCol !== null) {
+        delete filters[activeFilterCol];
+      }
+      closeFilterPopover();
+      render();
+    });
+
+    $("cancelFilter").addEventListener("click", closeFilterPopover);
+
+    $("applyFilter").addEventListener("click", () => {
+      if (activeFilterCol === null) return;
+      const col = activeFilterCol;
+      const allUnique = [...new Set(data.rows.map(r => String(r[col] ?? "")))];
+      const checked = [...$("filterValues").querySelectorAll("input[type='checkbox']:checked")].map(x => x.value);
+      if (checked.length === allUnique.length) {
+        delete filters[col];
+      } else {
+        filters[col] = new Set(checked);
+      }
+      closeFilterPopover();
+      render();
+    });
+
+    /* =========================================================================
+       Cell Color Coding Palette & Selection Application
+       ========================================================================= */
+
+    function initColorPalette(){
+      const gridEl = $("colorPaletteGrid");
+      gridEl.innerHTML = CELL_PALETTE.map((swatch, idx) => {
+        if (!swatch.bg) {
+          return `<button type="button" class="color-option is-clear" data-palette-idx="${idx}" title="No fill">None</button>`;
+        }
+        return `<button type="button" class="color-option" data-palette-idx="${idx}" title="${escapeHtml(swatch.name)}" style="background:${swatch.bg};color:${swatch.fg}">Aa</button>`;
+      }).join("");
+
+      gridEl.querySelectorAll("[data-palette-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const swatch = CELL_PALETTE[Number(btn.dataset.paletteIdx)];
+          applyColorToSelection(swatch);
+          closeColorPopover();
+        });
+      });
+    }
+
+    function applyColorToSelection(swatch){
+      const targets = [];
+      if (selectionType === "cell" && selected) {
+        targets.push([selected.row, selected.col]);
+      } else if (selectionType === "row" && selectedRows.size) {
+        selectedRows.forEach(r => {
+          for (let c = 0; c < data.columns.length; c++) targets.push([r, c]);
+        });
+      } else if (selectionType === "column" && selectedCols.size) {
+        selectedCols.forEach(c => {
+          for (let r = 0; r < data.rows.length; r++) targets.push([r, c]);
+        });
+      }
+      if (!targets.length) return;
+
+      targets.forEach(([r, c]) => {
+        const key = `${r},${c}`;
+        if (!swatch || !swatch.bg) {
+          delete data.colors[key];
+        } else {
+          data.colors[key] = { bg: swatch.bg, fg: swatch.fg };
+        }
+      });
+
+      if (swatch && swatch.bg) {
+        lastChosenColor = swatch;
+        $("activeSwatch").style.background = swatch.bg;
+      }
+
+      persist();
+      render();
+      toast(swatch && swatch.bg ? `Applied ${swatch.name}` : "Cell color cleared");
+    }
+
+    function openColorPopover(){
+      closeFilterPopover();
+      const btn = $("cellColorBtn");
+      if (btn.disabled) return;
+      if (selectionType === "cell" && selected) {
+        $("colorTargetLabel").textContent = `${colIndexToLetter(selected.col)}${selected.row + 1}`;
+      } else if (selectionType === "row") {
+        $("colorTargetLabel").textContent = `${selectedRows.size} row${selectedRows.size === 1 ? "" : "s"}`;
+      } else if (selectionType === "column") {
+        $("colorTargetLabel").textContent = `${selectedCols.size} col${selectedCols.size === 1 ? "" : "s"}`;
+      }
+      colorPopover.hidden = false;
+      const rect = btn.getBoundingClientRect();
+      const w = colorPopover.offsetWidth || 236;
+      const left = Math.max(8, Math.min(rect.left, window.innerWidth - w - 8));
+      colorPopover.style.left = `${Math.round(left)}px`;
+      colorPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
+    }
+
+    function closeColorPopover(){
+      if (!colorPopover.hidden) colorPopover.hidden = true;
+    }
+
+    $("cellColorBtn").addEventListener("click", e => {
+      e.stopPropagation();
+      if (colorPopover.hidden) openColorPopover();
+      else closeColorPopover();
+    });
+
+    $("clearCellColorBtn").addEventListener("click", () => {
+      applyColorToSelection(CELL_PALETTE[0]);
+      closeColorPopover();
+    });
+
+    initColorPalette();
+
+    // Close popovers when clicking outside, pressing Escape, or scrolling the grid
+    document.addEventListener("mousedown", e => {
+      if (!popover.hidden && !popover.contains(e.target) && !e.target.closest("[data-filter]") && !e.target.closest("#filterBtn")) {
+        closeFilterPopover();
+      }
+      if (!colorPopover.hidden && !colorPopover.contains(e.target) && !e.target.closest("#cellColorBtn")) {
+        closeColorPopover();
+      }
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (!popover.hidden) { e.preventDefault(); e.stopPropagation(); closeFilterPopover(); }
+        if (!colorPopover.hidden) { e.preventDefault(); e.stopPropagation(); closeColorPopover(); }
+      }
+    });
+
+    $("gridScroll").addEventListener("scroll", () => {
+      if (!popover.hidden) closeFilterPopover();
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+      if (!popover.hidden && activeFilterCol !== null) {
+        positionFilterPopover(activeFilterCol);
+      }
+    });
+
+    // Topbar Filter button opens anchored dropdown on selected column (or Column 1 by default)
+    $("filterBtn").onclick = () => {
+      let targetCol = 0;
+      if (selectionType === "column" && selectedCols.size) {
+        targetCol = [...selectedCols][0];
+      } else if (selected && typeof selected.col === "number") {
+        targetCol = selected.col;
+      }
+      if (!popover.hidden && activeFilterCol === targetCol) {
+        closeFilterPopover();
+      } else {
+        openFilter(targetCol);
+      }
+    };
+
+    $("addRow").onclick = addRow;
+    $("emptyAdd").onclick = addRow;
+    $("addCol").onclick = addCol;
+    $("renameColumn").onclick = () => {
+      if (selectionType === "column" && selectedCols.size === 1) {
+        closeFilterPopover();
+        renameColumnInline([...selectedCols][0]);
+      }
+    };
+    $("deleteSelected").onclick = deleteSelection;
+    $("linksEnabled").addEventListener("change", () => {
+      $("linkState").textContent = $("linksEnabled").checked ? "Enabled" : "Disabled";
+      render();
+    });
+    $("searchInput").addEventListener("input", render);
+    $("clearFilters").onclick = () => {
+      filters = {};
+      $("searchInput").value = "";
+      closeFilterPopover();
+      render();
+    };
+
+    $("newSheet").onclick = async () => {
+      closeFilterPopover();
+      const ok = await showDialog({
+        title: "Start a new sheet",
+        message: "Start a new sheet? Save your current sheet first if you want to keep it.",
+        okLabel: "New sheet"
+      });
+      if (!ok) return;
+      data = defaultData();
+      filters = {};
+      selected = null;
+      selectedRows.clear();
+      selectedCols.clear();
+      selectionType = null;
+      persist();
+      render();
+      updateSelectionUI();
+    };
+
+    $("saveFile").onclick = () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (data.title || "minisheet").replace(/[^a-z0-9-_]+/gi, "_") + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Spreadsheet file downloaded");
+    };
+
+    $("openFile").onclick = () => {
+      closeFilterPopover();
+      $("fileInput").click();
+    };
+
+    $("fileInput").addEventListener("change", async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!Array.isArray(parsed.columns) || !Array.isArray(parsed.rows)) throw new Error("Invalid sheet");
+        const importedColumns = parsed.columns.map(String);
+        data = fix({
+          title: parsed.title || "Untitled sheet",
+          columns: importedColumns,
+          rows: parsed.rows.map(r => importedColumns.map((_, i) => String(r[i] ?? ""))),
+          widths: parsed.widths,
+          heights: parsed.heights,
+          colors: parsed.colors
+        });
+        filters = {};
+        persist();
+        render();
+        toast("Spreadsheet opened");
+      } catch {
+        await showDialog({
+          title: "Invalid file",
+          message: "That file doesn't look like a MiniSheet JSON file.",
+          showCancel: false
+        });
+      }
+      e.target.value = "";
+    });
+
+    // Sheet name: click the title to rename
+    $("sheetTitle").addEventListener("change", e => {
+      data.title = e.target.value.trim() || "Untitled sheet";
+      e.target.value = data.title;
+      document.title = data.title + " – MiniSheet";
+      persist();
+      toast("Sheet renamed");
+    });
+    $("sheetTitle").addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === "Escape") e.target.blur();
+    });
+
+    // Resize columns (drag the right edge of a header) and rows (drag the bottom edge of a row number)
+    let rs = null, justResized = false;
+    grid.addEventListener("mousedown", e => {
+      const z = e.target.closest(".col-resizer,.row-resizer");
+      if (!z) return;
+      e.preventDefault();
+      closeFilterPopover();
+      const col = z.classList.contains("col-resizer"), i = Number(col ? z.dataset.rc : z.dataset.rr);
+      rs = {
+        col,
+        i,
+        x: e.clientX,
+        y: e.clientY,
+        start: col ? data.widths[i] : (data.heights[i] || DEFAULT_H),
+        th: col ? z.closest("th") : null,
+        tr: col ? null : z.closest("tr")
+      };
+      document.body.style.userSelect = "none";
+      document.body.style.cursor = col ? "col-resize" : "row-resize";
+    });
+    document.addEventListener("mousemove", e => {
+      if (!rs) return;
+      if (rs.col) {
+        const w = Math.max(60, Math.round(rs.start + e.clientX - rs.x));
+        data.widths[rs.i] = w;
+        rs.th.style.width = w + "px";
+        fitTable();
+      } else {
+        const h = Math.max(24, Math.round(rs.start + e.clientY - rs.y));
+        data.heights[rs.i] = h;
+        rs.tr.style.setProperty("--rh", h + "px");
+      }
+    });
+    document.addEventListener("mouseup", () => {
+      if (!rs) return;
+      rs = null;
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
+      justResized = true;
+      setTimeout(() => justResized = false, 0);
+      persist();
+    });
+    // Swallow the click that ends a resize so it doesn't select the column/row
+    grid.addEventListener("click", e => {
+      if (justResized) { e.stopPropagation(); e.preventDefault(); }
+    }, true);
+    // Double-click an edge to reset that column / row to its default size
+    grid.addEventListener("dblclick", e => {
+      const z = e.target.closest(".col-resizer,.row-resizer");
+      if (!z) return;
+      if (z.classList.contains("col-resizer")) data.widths[Number(z.dataset.rc)] = DEFAULT_W;
+      else delete data.heights[Number(z.dataset.rr)];
+      persist();
+      render();
+    });
+
+    // Paste Excel/Sheets tabular data into the selected cell
+    document.addEventListener("paste", e => {
+      if (editing || !selected || !popover.hidden || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return;
+      const text = e.clipboardData?.getData("text");
+      if (!text || (!text.includes("\t") && !text.includes("\n"))) return;
+      e.preventDefault();
+      const matrix = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+      if (matrix[matrix.length - 1] === "") matrix.pop();
+      matrix.forEach((line, ri) => line.split("\t").forEach((v, ci) => {
+        const r = selected.row + ri, c = selected.col + ci;
+        while (data.rows.length <= r) data.rows.push(Array(data.columns.length).fill(""));
+        while (data.columns.length <= c) {
+          data.columns.push(`Column ${data.columns.length + 1}`);
+          data.widths.push(DEFAULT_W);
+          data.rows.forEach(row => row.push(""));
+        }
+        data.rows[r][c] = v;
+      }));
+      persist();
+      render();
+      toast("Pasted cells");
+    });
+
+    // Basic keyboard shortcut for deleting selected cell contents
+    document.addEventListener("keydown", e => {
+      if (editing || !selected || !popover.hidden || !colorPopover.hidden || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key === "Delete" || e.key === "Backspace") {
+        data.rows[selected.row][selected.col] = "";
+        persist();
+        render();
+        toast("Cell cleared");
+      }
+    });
+
+    render();
+    updateSelectionUI();
+  })();
+  </script>
+</body>
+</html>
