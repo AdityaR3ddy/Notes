@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MiniSheet</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f4f7;--pn:#fff;--ln:#e2e5ea;--ink:#1f2630;--mu:#7a8494;--ac:#2f62d0;--as:#2f62d020;--hd:#f7f8fa;--hv:#eceff4;color-scheme:light}
+:root[data-t=dark]{--bg:#13161b;--pn:#1b1f26;--ln:#2c323c;--ink:#e6e9ee;--mu:#8b95a5;--ac:#6b97ff;--as:#6b97ff2b;--hd:#20252e;--hv:#29303b;color-scheme:dark}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+.top,.tb,.fxr,.st{display:flex;align-items:center;gap:6px;padding:6px 14px;background:var(--pn);border-bottom:1px solid var(--ln)}
+.top{padding-top:10px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:800}
+#title{border:1px solid transparent;border-radius:6px;padding:4px 8px;font-size:16px;font-weight:650;width:260px;max-width:50vw;background:transparent}
+#title:hover,#title:focus{border-color:var(--ln);outline:0}
+.mu{color:var(--mu);font-size:12px}.sp{flex:1}
+button{border:1px solid var(--ln);background:var(--pn);border-radius:6px;padding:5px 9px;cursor:pointer;min-width:30px}
+button:hover{background:var(--hv)}button:disabled{opacity:.4;cursor:default}
+.pri{background:var(--ac);border-color:var(--ac);color:#fff}.pri:hover{background:var(--ac);filter:brightness(1.12)}
+.tb{flex-wrap:wrap;background:var(--hd)}
+.sepv{width:1px;height:20px;background:var(--ln);margin:0 4px}
+select,#q{border:1px solid var(--ln);border-radius:6px;padding:5px 7px;background:var(--pn)}
+#q{width:140px}
+input[type=color]{width:30px;height:28px;padding:2px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);cursor:pointer}
+.fxr{border-bottom:1px solid var(--ln)}
+#addr{width:96px;text-align:center;font-weight:600;color:var(--mu)}
+#fx{flex:1;border:1px solid var(--ln);border-radius:6px;padding:5px 8px;background:var(--pn)}
+#fx:focus,#q:focus{outline:2px solid var(--ac);outline-offset:-1px}
+#wrap{flex:1;overflow:auto;position:relative;background:var(--pn);scroll-padding:28px 0 0 48px}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed;user-select:none;-webkit-user-select:none}
+th{background:var(--hd);color:var(--mu);font-weight:500;font-size:11px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:3;height:26px;padding:0;text-align:center}
+th.rn{left:0;top:auto;z-index:2}
+th.cn{left:0;z-index:4}
+th.cs{box-shadow:inset 0 0 0 100px var(--as);color:var(--ac);font-weight:700}
+td{border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:0 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums;cursor:cell}
+td.n{text-align:right}td.er{color:#d0443a}
+td.hd{font-weight:700;background:var(--hd);border-bottom-color:var(--mu)}
+td.in{box-shadow:inset 0 0 0 100px var(--as)}
+td.act{outline:2px solid var(--ac);outline-offset:-2px}
+td.hit{background:#ffd54f66}
+td a{color:var(--ac);text-decoration:none}td a:hover{text-decoration:underline}
+.rz{position:absolute;right:-4px;top:0;width:8px;height:100%;cursor:col-resize;z-index:6}
+.rzr{position:absolute;left:0;bottom:-4px;width:100%;height:8px;cursor:row-resize;z-index:6}
+.rz:hover,.rzr:hover{background:var(--ac);opacity:.55}
+#ed{position:absolute;z-index:7;border:2px solid var(--ac);outline:0;padding:0 7px;background:var(--pn);font:inherit;color:var(--ink);min-width:0}
+.st{border:0;border-top:1px solid var(--ln);font-size:12px;color:var(--mu)}
+.cm{position:fixed;z-index:50;background:var(--pn);border:1px solid var(--ln);border-radius:8px;box-shadow:0 10px 30px #0003;padding:4px;min-width:190px}
+.cm button{display:block;width:100%;text-align:left;border:0;background:transparent}
+.cm hr{border:0;border-top:1px solid var(--ln);margin:4px 0}
+#toast{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);background:#232b38;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:60}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">M</div>
+  <input id="title" aria-label="Sheet title">
+  <span id="saved" class="mu"></span><span class="sp"></span>
+  <button id="bNew">New</button><button id="bOpen" title="Open a .json or .csv file">Open</button>
+  <button id="bCsv" title="Export as CSV">Export CSV</button><button id="bSave" class="pri" title="Save as .json">Save</button>
+  <button id="bTheme" title="Light / dark">◐</button>
+</div>
+<div class="tb" id="tb">
+  <button id="bUndo" data-a="undo" title="Undo (Ctrl+Z)">↶</button><button id="bRedo" data-a="redo" title="Redo (Ctrl+Y)">↷</button>
+  <span class="sepv"></span>
+  <button data-a="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-a="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+  <button data-a="al" data-v="left" title="Align left">⇤</button><button data-a="al" data-v="center" title="Center">↔</button><button data-a="al" data-v="right" title="Align right">⇥</button>
+  <span class="mu">Text</span><input type="color" id="fg" value="#000000" title="Text color">
+  <span class="mu">Fill</span><input type="color" id="bg" value="#ffff99" title="Fill color">
+  <button data-a="clr" title="Clear formatting">Clear format</button>
+  <select id="nf" title="Number format"><option value="">Auto</option><option value="num">1,234.56</option><option value="cur">Currency</option><option value="pct">Percent</option></select>
+  <span class="sepv"></span>
+  <button data-a="sortA" title="Sort column A→Z">Sort ↑</button><button data-a="sortZ" title="Sort column Z→A">Sort ↓</button>
+  <button data-a="row" title="Insert row below">＋ Row</button><button data-a="col" title="Insert column right">＋ Column</button>
+  <label class="mu"><input type="checkbox" id="hdr"> Header row</label>
+  <span class="sp"></span>
+  <input id="q" type="search" placeholder="Find (Ctrl+F)"><span id="hc" class="mu"></span>
+</div>
+<div class="fxr"><span id="addr"></span><span class="mu">fx</span><input id="fx" aria-label="Formula bar" placeholder="Value or formula, e.g. =SUM(A1:A5)"></div>
+<div id="wrap"><table id="g"></table><input id="ed" hidden></div>
+<div class="st"><span>Enter edits · Tab moves · Ctrl+Z undo · right-click for more · Ctrl+click opens links</span><span class="sp"></span><span id="sum"></span><span class="sp"></span><span>Works offline · data stays on this device</span></div>
+<input type="file" id="fi" accept=".json,.csv,.tsv,.txt" hidden>
+<div class="cm" id="cm" hidden></div>
+<div id="toast" role="status"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="minisheet-v2",DW=110,DH=26,NUM=/^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i;
+const blank=()=>({title:"Untitled sheet",nr:60,nc:12,cw:[],rh:{},cells:{},hdr:0,sym:"$"});
+let S,H=[],hi=-1,cache={},busy=new Set(),tds=[],cols=[],rowsEl=[],colH=[],rowH=[],a={r:0,c:0},f={r:0,c:0},drag=null,rs=null,editing=null,hits=[],hitI=-1,clip=null,needBuild=0;
+const g=$("g"),wrap=$("wrap"),ed=$("ed"),fx=$("fx");
+try{document.documentElement.dataset.t=localStorage.getItem("ms-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{}
+
+/* ---------- helpers ---------- */
+const colName=c=>{let s="";for(c++;c>0;c=Math.floor((c-1)/26))s=String.fromCharCode(65+(c-1)%26)+s;return s};
+const colIdx=s=>[...s].reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
+const addr=(r,c)=>colName(c)+(r+1);
+const raw=(r,c)=>{const x=S.cells[r+","+c];return x?x.v:""};
+const R=()=>({r1:Math.min(a.r,f.r),r2:Math.max(a.r,f.r),c1:Math.min(a.c,f.c),c2:Math.max(a.c,f.c)});
+const moveRefs=(s,m)=>s.replace(/(?<![A-Za-z0-9_])(\$?)([A-Z]{1,3})(\$?)(\d+)(?![A-Za-z0-9_(])/g,(_,d1,cn,d2,rn)=>{let[r,c]=m(+rn-1,colIdx(cn),!!d2,!!d1);return d1+colName(Math.max(0,c))+d2+(Math.max(0,r)+1)});
+const shift=(dr,dc)=>(r,c,ar,ac)=>[ar?r:r+dr,ac?c:c+dc];
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2200)}
+
+/* ---------- state, history, storage ---------- */
+function norm(){S.cells=S.cells||{};S.rh=S.rh||{};S.cw=S.cw||[];while(S.cw.length<S.nc)S.cw.push(DW);S.cw.length=S.nc}
+function legacy(d){const s=blank(),cs=d.columns.map(String);s.title=d.title||s.title;s.hdr=1;s.nc=Math.max(12,cs.length+2);s.nr=Math.max(60,d.rows.length+21);cs.forEach((v,c)=>{if(v)s.cells["0,"+c]={v}});d.rows.forEach((row,r)=>cs.forEach((_,c)=>{const v=String(row[c]??"");if(v)s.cells[(r+1)+","+c]={v}}));return s}
+function load(d){if(Array.isArray(d.columns)&&Array.isArray(d.rows))S=legacy(d);else if(d.cells&&typeof d.cells==="object")S=Object.assign(blank(),d);else throw 0;norm()}
+function store(j){try{localStorage.setItem(KEY,j);$("saved").textContent="Saved on this device"}catch{$("saved").textContent="Can't autosave – use Save"}}
+function save(){const j=JSON.stringify(S);if(H[hi]!==j){H=H.slice(0,hi+1);H.push(j);if(H.length>100)H.shift();hi=H.length-1}store(j)}
+function undo(){if(hi>0){S=JSON.parse(H[--hi]);rebuild();store(H[hi])}}
+function redo(){if(hi<H.length-1){S=JSON.parse(H[++hi]);rebuild();store(H[hi])}}
+function rebuild(){norm();$("title").value=S.title;document.title=S.title+" – MiniSheet";$("hdr").checked=!!S.hdr;a={r:Math.min(a.r,S.nr-1),c:Math.min(a.c,S.nc-1)};f={r:Math.min(f.r,S.nr-1),c:Math.min(f.c,S.nc-1)};build()}
+try{load(JSON.parse(localStorage.getItem(KEY)||localStorage.getItem("minisheet-draft-v1")))}catch{S=blank();norm()}
+
+/* ---------- formulas ---------- */
+const fl=x=>x.flat(9),nums=x=>fl(x).filter(v=>typeof v==="number"),sum=n=>n.reduce((p,c)=>p+c,0);
+const F={SUM:(...x)=>sum(nums(x)),AVERAGE:(...x)=>{const n=nums(x);return n.length?sum(n)/n.length:"#DIV/0"},MIN:(...x)=>Math.min(...nums(x)),MAX:(...x)=>Math.max(...nums(x)),
+COUNT:(...x)=>nums(x).length,COUNTA:(...x)=>fl(x).filter(v=>v!=="").length,ROUND:(v,d=0)=>Math.round(v*10**d)/10**d,ABS:Math.abs,SQRT:Math.sqrt,
+IF:(c,x,y="")=>c?x:y,CONCAT:(...x)=>fl(x).join(""),UPPER:v=>String(v).toUpperCase(),LOWER:v=>String(v).toLowerCase(),LEN:v=>String(v).length};
+F.AVG=F.AVERAGE;
+const V=ref=>{const m=/^([A-Z]+)(\d+)$/.exec(ref),r=+m[2]-1,c=colIdx(m[1]);if(r>=S.nr||c>=S.nc)return 0;const v=val(r,c);return v===""?0:v};
+const RG=(p,q)=>{const x=/^([A-Z]+)(\d+)$/.exec(p),y=/^([A-Z]+)(\d+)$/.exec(q),o=[];
+ const r1=Math.min(+x[2],+y[2])-1,r2=Math.min(Math.max(+x[2],+y[2])-1,S.nr-1),c1=Math.min(colIdx(x[1]),colIdx(y[1])),c2=Math.min(Math.max(colIdx(x[1]),colIdx(y[1])),S.nc-1);
+ for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)o.push(val(r,c));return o};
+function evalF(src){
+ const Q=[];let s=src.replace(/"([^"]*)"/g,(_,t)=>"§"+(Q.push(t)-1)+"§").replace(/\$/g,"").toUpperCase();
+ if(/[^\w\s+\-*\/^().,:<>=!§]/.test(s))throw 0;
+ if(!(s.match(/[A-Z_][A-Z_0-9]*/g)||[]).every(w=>/^[A-Z]{1,3}\d+$/.test(w)||F[w]))throw 0;
+ s=s.replace(/([A-Z]{1,3}\d+):([A-Z]{1,3}\d+)|([A-Z]{1,3}\d+)(?![\w(])|([A-Z]+)(?=\()|<>|(?<![<>!=])=(?!=)|\^|§(\d+)§/g,(m,x,y,c,fn,q)=>x?`RG("${x}","${y}")`:c?`V("${c}")`:fn?`F.${fn}`:m==="<>"?"!=":m==="="?"==":m==="^"?"**":q!==undefined?`Q[${q}]`:m);
+ if(!s.trim())return"";
+ let o=new Function("F","V","RG","Q","return ("+s+")")(F,V,RG,Q);
+ if(Array.isArray(o))o=o[0];
+ if(typeof o==="number"){if(isNaN(o))return"#VALUE";if(!isFinite(o))return"#DIV/0"}
+ return o===true?"TRUE":o===false?"FALSE":o==null?"":o}
+function val(r,c){const k=r+","+c;if(k in cache)return cache[k];let v=raw(r,c);
+ if(typeof v==="string"&&v[0]==="="){if(busy.has(k))return"#CYCLE";busy.add(k);try{v=evalF(v.slice(1))}catch{v="#ERR"}busy.delete(k)}
+ else if(NUM.test(v))v=+v;
+ return cache[k]=v}
+function show(v,x){if(typeof v!=="number")return v;const nf=x&&x.nf,o={minimumFractionDigits:2,maximumFractionDigits:2};
+ return nf==="num"?v.toLocaleString(undefined,o):nf==="cur"?(S.sym||"")+v.toLocaleString(undefined,o):nf==="pct"?(v*100).toFixed(1)+"%":String(+v.toPrecision(12))}
+
+/* ---------- editing data ---------- */
+function grow(r,c){while(r>=S.nr){S.nr+=10;needBuild=1}while(c>=S.nc){S.nc++;S.cw.push(DW);needBuild=1}}
+function tidy(k){const x=S.cells[k];if(x&&x.v===""&&!x.b&&!x.i&&!x.al&&!x.bg&&!x.fg&&!x.nf)delete S.cells[k]}
+function put(r,c,v){grow(r,c);const k=r+","+c;let x=S.cells[k];if(!x){if(v==="")return;x=S.cells[k]={v:""}}x.v=v;tidy(k)}
+function refresh(){if(needBuild){needBuild=0;build()}else{paint();paintSel()}}
+function style(fn){const{r1,r2,c1,c2}=R();for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){const k=r+","+c;fn(S.cells[k]||(S.cells[k]={v:""}));tidy(k)}save();refresh()}
+const setP=(p,v)=>style(y=>{if(v)y[p]=v;else delete y[p]});
+const toggle=p=>{const x=S.cells[a.r+","+a.c],on=!(x&&x[p]);style(y=>{if(on)y[p]=1;else delete y[p]})};
+function clearVals(){const{r1,r2,c1,c2}=R();for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){const k=r+","+c,x=S.cells[k];if(x){x.v="";tidy(k)}}save();refresh()}
+function copyCell(sr,sc,tr,tc){const x=S.cells[sr+","+sc],k=tr+","+tc;if(!x){delete S.cells[k];return}const y={...x};if(y.v[0]==="=")y.v=moveRefs(y.v,shift(tr-sr,tc-sc));S.cells[k]=y}
+function fill(dir){const{r1,r2,c1,c2}=R();
+ if(dir==="d"){const one=r1===r2;if(one&&!r1)return;for(let c=c1;c<=c2;c++)for(let r=one?r1:r1+1;r<=r2;r++)copyCell(one?r1-1:r1,c,r,c)}
+ else{const one=c1===c2;if(one&&!c1)return;for(let r=r1;r<=r2;r++)for(let c=one?c1:c1+1;c<=c2;c++)copyCell(r,one?c1-1:c1,r,c)}
+ save();refresh()}
+function sortCol(asc){const c=a.c,s=S.hdr?1:0;let last=-1;
+ for(const k in S.cells)if(S.cells[k].v!=="")last=Math.max(last,+k.split(",")[0]);
+ if(last<s)return;const rows=[];
+ for(let r=s;r<=last;r++)rows.push({r,key:val(r,c),cells:Array.from({length:S.nc},(_,j)=>S.cells[r+","+j]||null)});
+ const cmp=(x,y)=>{const nx=typeof x==="number",ny=typeof y==="number";return nx&&ny?x-y:nx!==ny?(nx?-1:1):String(x).localeCompare(String(y),undefined,{numeric:true})};
+ rows.sort((x,y)=>{const ex=x.key==="",ey=y.key==="";if(ex||ey)return ex-ey;const o=cmp(x.key,y.key);return asc?o:-o});
+ rows.forEach((o,i)=>{const r=s+i;o.cells.forEach((x,j)=>{const k=r+","+j;if(x){const y={...x};if(y.v[0]==="=")y.v=moveRefs(y.v,shift(r-o.r,0));S.cells[k]=y}else delete S.cells[k]})});
+ save();refresh();toast("Sorted by column "+colName(c))}
+
+/* insert / delete rows & columns (formulas follow) */
+function restructure(ax,fn,fr,dn){
+ const nc={};for(const k in S.cells){let[r,c]=k.split(",").map(Number);const n=fn(ax==="r"?r:c);if(n<0)continue;if(ax==="r")r=n;else c=n;nc[r+","+c]=S.cells[k]}
+ for(const k in nc){const x=nc[k];if(x.v[0]==="=")x.v=moveRefs(x.v,(r,c)=>ax==="r"?[fr(r),c]:[r,fr(c)])}
+ S.cells=nc;
+ if(ax==="r"){const h={};for(const k in S.rh){const n=fn(+k);if(n>=0)h[n]=S.rh[k]}S.rh=h;S.nr=Math.max(10,S.nr+dn)}
+ else{const w=[];S.cw.forEach((v,i)=>{const n=fn(i);if(n>=0)w[n]=v});S.nc=Math.max(3,S.nc+dn);for(let i=0;i<S.nc;i++)if(!w[i])w[i]=DW;S.cw=w.slice(0,S.nc)}
+ a={r:Math.min(a.r,S.nr-1),c:Math.min(a.c,S.nc-1)};f={...a};save();build()}
+const ins=(ax,at)=>restructure(ax,i=>i>=at?i+1:i,i=>i>=at?i+1:i,1);
+const del=(ax,i0,j)=>{const n=j-i0+1;restructure(ax,i=>i<i0?i:i>j?i-n:-1,i=>i<i0?i:i>j?i-n:i0,-n);toast("Deleted – Ctrl+Z to undo")};
+
+/* ---------- rendering ---------- */
+function applyW(){g.style.width=(48+S.cw.reduce((p,c)=>p+c,0))+"px"}
+function build(){
+ let h=`<colgroup><col style="width:48px">`+S.cw.map(w=>`<col style="width:${w}px">`).join("")+`</colgroup><thead><tr><th class="cn"></th>`;
+ for(let c=0;c<S.nc;c++)h+=`<th data-c=${c}>${colName(c)}<i class="rz" data-rc=${c}></i></th>`;
+ h+="</tr></thead><tbody>";
+ for(let r=0;r<S.nr;r++){h+=`<tr style="height:${S.rh[r]||DH}px"><th class="rn" data-r=${r}>${r+1}<i class="rzr" data-rr=${r}></i></th>`;for(let c=0;c<S.nc;c++)h+=`<td data-r=${r} data-c=${c}></td>`;h+="</tr>"}
+ g.innerHTML=h+"</tbody>";
+ cols=[...g.querySelectorAll("col")].slice(1);rowsEl=[...g.tBodies[0].rows];colH=[...g.tHead.rows[0].cells].slice(1);rowH=rowsEl.map(t=>t.cells[0]);tds=rowsEl.map(t=>[...t.cells].slice(1));
+ applyW();paint();paintSel()}
+function paint(){cache={};busy.clear();const q=$("q").value.toLowerCase();hits=[];
+ for(let r=0;r<S.nr;r++)for(let c=0;c<S.nc;c++){
+  const t=tds[r][c],x=S.cells[r+","+c],v=val(r,c),d=String(show(v,x)),hit=q&&d.toLowerCase().includes(q);
+  if(hit)hits.push([r,c]);
+  const cls=(typeof v==="number"?"n ":"")+(typeof v==="string"&&/^#[A-Z/]+$/.test(v)?"er ":"")+(S.hdr&&r===0?"hd ":"")+(hit?"hit":"");
+  const st=x?(x.al?"text-align:"+x.al+";":"")+(x.b?"font-weight:700;":"")+(x.i?"font-style:italic;":"")+(x.bg?"background:"+x.bg+";":"")+(x.fg?"color:"+x.fg+";":""):"";
+  const sig=cls+"|"+st+"|"+d;
+  if(t._g!==sig){t._g=sig;t.className=cls;t.style.cssText=st;
+   if(typeof v==="string"&&/^https?:\/\/\S+$/i.test(v))t.innerHTML=`<a href="${esc(v)}" target="_blank" rel="noopener noreferrer" title="Ctrl+click to open">${esc(v)}</a>`;else t.textContent=d}}
+ hcount()}
+function hcount(){$("hc").textContent=$("q").value?(hits.length?(hitI+1)+"/"+hits.length:"0 found"):""}
+function paintSel(){const{r1,r2,c1,c2}=R(),multi=r1!==r2||c1!==c2;
+ for(let r=0;r<S.nr;r++)for(let c=0;c<S.nc;c++){const t=tds[r][c];t.classList.toggle("in",multi&&r>=r1&&r<=r2&&c>=c1&&c<=c2);t.classList.toggle("act",r===a.r&&c===a.c)}
+ colH.forEach((t,c)=>t.classList.toggle("cs",c>=c1&&c<=c2));rowH.forEach((t,r)=>t.classList.toggle("cs",r>=r1&&r<=r2));
+ $("addr").textContent=addr(a.r,a.c)+(multi?":"+addr(f.r,f.c):"");
+ if(!editing&&document.activeElement!==fx)fx.value=raw(a.r,a.c);
+ const x=S.cells[a.r+","+a.c];$("nf").value=x&&x.nf||"";
+ let n=[];if(multi)for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){const v=val(r,c);if(typeof v==="number")n.push(v)}
+ $("sum").textContent=n.length>1?`Sum ${+sum(n).toPrecision(10)} · Avg ${+(sum(n)/n.length).toPrecision(8)} · Count ${n.length}`:multi?`${(r2-r1+1)*(c2-c1+1)} cells`:"";
+ $("bUndo").disabled=hi<1;$("bRedo").disabled=hi>=H.length-1}
+
+/* ---------- cell editor ---------- */
+function startEdit(init){if(editing)return;const t=tds[a.r][a.c];t.scrollIntoView({block:"nearest",inline:"nearest"});
+ const rc=t.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
+ ed.style.cssText=`left:${rc.left-wr.left+wrap.scrollLeft}px;top:${rc.top-wr.top+wrap.scrollTop}px;width:${Math.max(rc.width,150)}px;height:${rc.height}px`;
+ editing={r:a.r,c:a.c};ed.hidden=false;ed.value=init??raw(a.r,a.c);fx.value=ed.value;ed.focus();if(init==null)ed.setSelectionRange(ed.value.length,ed.value.length)}
+function endEdit(sv){if(!editing)return;const{r,c}=editing,v=ed.value;editing=null;ed.hidden=true;if(sv&&v!==raw(r,c)){put(r,c,v);save()}refresh()}
+ed.addEventListener("keydown",e=>{const k=e.key;
+ if(k==="Enter"){e.preventDefault();endEdit(1);move(e.shiftKey?-1:1,0)}
+ else if(k==="Tab"){e.preventDefault();endEdit(1);move(0,e.shiftKey?-1:1)}
+ else if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();endEdit(1);move(k==="ArrowDown"?1:-1,0)}
+ else if(k==="Escape"){e.preventDefault();endEdit(0)}});
+ed.addEventListener("blur",()=>endEdit(1));
+ed.addEventListener("input",()=>fx.value=ed.value);
+fx.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();put(a.r,a.c,fx.value);save();fx.blur();refresh()}else if(e.key==="Escape"){fx.value=raw(a.r,a.c);fx.blur()}});
+
+function move(dr,dc,ext){const b=ext?f:a;let r=Math.max(0,b.r+dr),c=Math.max(0,b.c+dc);
+ if(ext){r=Math.min(r,S.nr-1);c=Math.min(c,S.nc-1);f={r,c}}else{grow(r,c);if(needBuild){needBuild=0;build()}a=f={r,c}}
+ paintSel();tds[r][c].scrollIntoView({block:"nearest",inline:"nearest"})}
+
+/* ---------- mouse: select, resize, context menu ---------- */
+function selectFrom(t,ext){
+ if(t.tagName==="TD"){const p={r:+t.dataset.r,c:+t.dataset.c};if(ext)f=p;else a=f=p;drag="cell"}
+ else if(t.dataset.c!==undefined){const c=+t.dataset.c;if(ext)f={r:S.nr-1,c};else{a={r:0,c};f={r:S.nr-1,c}}drag="col"}
+ else if(t.dataset.r!==undefined){const r=+t.dataset.r;if(ext)f={r,c:S.nc-1};else{a={r,c:0};f={r,c:S.nc-1}}drag="row"}
+ else{a={r:0,c:0};f={r:S.nr-1,c:S.nc-1}}
+ paintSel()}
+g.addEventListener("mousedown",e=>{if(e.button!==0)return;
+ const z=e.target.closest(".rz,.rzr");
+ if(z){e.preventDefault();const col=z.dataset.rc!==undefined,i=+(col?z.dataset.rc:z.dataset.rr);rs={col,i,x:e.clientX,y:e.clientY,s:col?S.cw[i]:(S.rh[i]||DH)};return}
+ const t=e.target.closest("td,th");if(!t)return;endEdit(1);selectFrom(t,e.shiftKey)});
+document.addEventListener("mousemove",e=>{
+ if(rs){if(rs.col){S.cw[rs.i]=Math.max(40,rs.s+e.clientX-rs.x);cols[rs.i].style.width=S.cw[rs.i]+"px";applyW()}else{S.rh[rs.i]=Math.max(18,rs.s+e.clientY-rs.y);rowsEl[rs.i].style.height=S.rh[rs.i]+"px"}return}
+ if(!drag)return;const t=e.target.closest&&e.target.closest("td,th");if(!t)return;
+ if(drag==="cell"&&t.tagName==="TD")f={r:+t.dataset.r,c:+t.dataset.c};
+ else if(drag==="col"&&t.dataset.c!==undefined)f={r:S.nr-1,c:+t.dataset.c};
+ else if(drag==="row"&&t.dataset.r!==undefined)f={r:+t.dataset.r,c:S.nc-1};
+ paintSel()});
+document.addEventListener("mouseup",()=>{drag=null;if(rs){rs=null;save()}});
+g.addEventListener("dblclick",e=>{
+ const z=e.target.closest(".rz,.rzr");
+ if(z){if(z.dataset.rc!==undefined){const c=+z.dataset.rc;let m=colName(c).length;for(let r=0;r<S.nr;r++)m=Math.max(m,String(show(val(r,c),S.cells[r+","+c])).length);S.cw[c]=Math.round(Math.min(480,Math.max(50,m*7.4+24)));cols[c].style.width=S.cw[c]+"px";applyW()}
+  else{const r=+z.dataset.rr;delete S.rh[r];rowsEl[r].style.height=DH+"px"}save();return}
+ const t=e.target.closest("td");if(t&&!e.target.closest("a"))startEdit()});
+g.addEventListener("click",e=>{if(e.target.closest("a")&&!(e.ctrlKey||e.metaKey))e.preventDefault()});
+const cm=$("cm");
+function menu(x,y,items){cm.innerHTML=items.map((it,i)=>it[0]==="-"?"<hr>":`<button data-i=${i}>${it[0]}</button>`).join("");cm.hidden=false;cm.style.left=Math.min(x,innerWidth-200)+"px";cm.style.top=Math.min(y,innerHeight-items.length*30)+"px";cm._i=items}
+cm.addEventListener("click",e=>{const b=e.target.closest("button");if(b){cm.hidden=true;cm._i[b.dataset.i][1]()}});
+document.addEventListener("mousedown",e=>{if(!cm.contains(e.target))cm.hidden=true},true);
+g.addEventListener("contextmenu",e=>{const t=e.target.closest("td,th");if(!t)return;e.preventDefault();endEdit(1);
+ const q0=R();if(t.tagName!=="TD"||!(+t.dataset.r>=q0.r1&&+t.dataset.r<=q0.r2&&+t.dataset.c>=q0.c1&&+t.dataset.c<=q0.c2))selectFrom(t,false);
+ drag=null;const q=R(),pl=(n,w)=>w+(n?"s":"");
+ menu(e.clientX,e.clientY,[["Insert row above",()=>ins("r",q.r1)],["Insert row below",()=>ins("r",q.r2+1)],["Insert column left",()=>ins("c",q.c1)],["Insert column right",()=>ins("c",q.c2+1)],["-"],
+  ["Delete "+pl(q.r2>q.r1,"row"),()=>del("r",q.r1,q.r2)],["Delete "+pl(q.c2>q.c1,"column"),()=>del("c",q.c1,q.c2)],["-"],
+  ["Clear contents",clearVals],["Sort column A → Z",()=>sortCol(1)],["Sort column Z → A",()=>sortCol(0)]])});
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown",e=>{
+ if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ const k=e.key,m=e.ctrlKey||e.metaKey,lk=k.toLowerCase();
+ if(m){
+  if(lk==="z"){e.preventDefault();e.shiftKey?redo():undo()}
+  else if(lk==="y"){e.preventDefault();redo()}
+  else if(lk==="b"){e.preventDefault();toggle("b")}
+  else if(lk==="i"){e.preventDefault();toggle("i")}
+  else if(lk==="d"){e.preventDefault();fill("d")}
+  else if(lk==="r"){e.preventDefault();fill("r")}
+  else if(lk==="a"){e.preventDefault();a={r:0,c:0};f={r:S.nr-1,c:S.nc-1};paintSel()}
+  else if(lk==="f"){e.preventDefault();$("q").focus();$("q").select()}
+  return}
+ const ar={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1],PageUp:[-15,0],PageDown:[15,0]}[k];
+ if(ar){e.preventDefault();move(ar[0],ar[1],e.shiftKey)}
+ else if(k==="Enter"||k==="F2"){e.preventDefault();startEdit()}
+ else if(k==="Tab"){e.preventDefault();move(0,e.shiftKey?-1:1)}
+ else if(k==="Delete"||k==="Backspace"){e.preventDefault();clearVals()}
+ else if(k==="Escape"){f={...a};paintSel()}
+ else if(k.length===1&&!e.altKey){e.preventDefault();startEdit(k)}});
+
+/* ---------- clipboard ---------- */
+function parseDelim(t,d){const rows=[];let row=[],cur="",q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+  else if(ch==='"'&&cur==="")q=true;else if(ch===d){row.push(cur);cur=""}
+  else if(ch==="\n"){row.push(cur);rows.push(row);row=[];cur=""}else if(ch!=="\r")cur+=ch}
+ row.push(cur);rows.push(row);return rows}
+const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+function grab(e){const{r1,r2,c1,c2}=R(),lines=[],cells=[];
+ for(let r=r1;r<=r2;r++){const l=[],cr=[];for(let c=c1;c<=c2;c++){l.push(String(show(val(r,c),S.cells[r+","+c])));const x=S.cells[r+","+c];cr.push(x?{...x}:null)}lines.push(l.join("\t"));cells.push(cr)}
+ const text=lines.join("\n");clip={text,cells,r:r1,c:c1};e.clipboardData.setData("text/plain",text);e.preventDefault()}
+document.addEventListener("copy",e=>{if(!typing())grab(e)});
+document.addEventListener("cut",e=>{if(!typing()){grab(e);clearVals()}});
+document.addEventListener("paste",e=>{if(typing())return;e.preventDefault();
+ const t=(e.clipboardData.getData("text/plain")||"").replace(/\r\n?/g,"\n").replace(/\n$/,"");if(!t&&t!=="")return;
+ const{r1,r2,c1,c2}=R();let h,w;
+ if(clip&&clip.text===t){h=clip.cells.length;w=clip.cells[0].length;
+  clip.cells.forEach((row,i)=>row.forEach((x,j)=>{const r=r1+i,c=c1+j;grow(r,c);const k=r+","+c;if(x){const y={...x};if(y.v[0]==="=")y.v=moveRefs(y.v,shift(r-clip.r,c-clip.c));S.cells[k]=y}else delete S.cells[k]}))}
+ else{const mx=parseDelim(t,"\t");
+  if(mx.length===1&&mx[0].length===1&&(r2>r1||c2>c1)){h=r2-r1+1;w=c2-c1+1;for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++)put(r,c,mx[0][0])}
+  else{h=mx.length;w=Math.max(...mx.map(x=>x.length));mx.forEach((row,i)=>row.forEach((v,j)=>put(r1+i,c1+j,v)))}}
+ a={r:r1,c:c1};f={r:r1+h-1,c:c1+w-1};save();refresh();toast("Pasted")});
+
+/* ---------- toolbar, files ---------- */
+const ACT={undo,redo,bold:()=>toggle("b"),italic:()=>toggle("i"),al:v=>setP("al",v),sortA:()=>sortCol(1),sortZ:()=>sortCol(0),
+ row:()=>{const q=R();ins("r",q.r2+1);a=f={r:q.r2+1,c:a.c};paintSel()},
+ col:()=>{const q=R();ins("c",q.c2+1);a=f={r:a.r,c:q.c2+1};paintSel()},
+ clr:()=>style(y=>{delete y.b;delete y.i;delete y.al;delete y.bg;delete y.fg;delete y.nf})};
+$("tb").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(b){ACT[b.dataset.a](b.dataset.v);b.blur()}});
+$("fg").addEventListener("change",e=>setP("fg",e.target.value));
+$("bg").addEventListener("change",e=>setP("bg",e.target.value));
+$("nf").addEventListener("change",e=>{const v=e.target.value;if(v==="cur"){const s=prompt("Currency symbol:",S.sym||"$");if(s!==null)S.sym=s}setP("nf",v);e.target.blur()});
+$("hdr").addEventListener("change",e=>{S.hdr=e.target.checked?1:0;save();refresh()});
+$("title").addEventListener("change",e=>{S.title=e.target.value.trim()||"Untitled sheet";document.title=S.title+" – MiniSheet";save()});
+$("title").addEventListener("keydown",e=>{if(e.key==="Enter")e.target.blur()});
+$("q").addEventListener("input",()=>{hitI=-1;paint()});
+$("q").addEventListener("keydown",e=>{if(e.key==="Escape"){e.target.value="";hitI=-1;paint();e.target.blur()}
+ if(e.key==="Enter"&&hits.length){const n=hits.length;hitI=hitI<0?(e.shiftKey?n-1:0):(hitI+(e.shiftKey?-1:1)+n)%n;const[r,c]=hits[hitI];a=f={r,c};paintSel();tds[r][c].scrollIntoView({block:"center",inline:"center"});hcount()}});
+$("bTheme").onclick=()=>{const d=document.documentElement,n=d.dataset.t==="dark"?"light":"dark";d.dataset.t=n;try{localStorage.setItem("ms-theme",n)}catch{}};
+$("bNew").onclick=()=>{S=blank();a=f={r:0,c:0};norm();save();rebuild();toast("New sheet – Ctrl+Z restores the previous one")};
+function download(txt,type,ext){const l=document.createElement("a");l.href=URL.createObjectURL(new Blob([txt],{type}));l.download=(S.title||"minisheet").replace(/[^\w\- ]+/g,"_")+ext;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),800);toast("Downloaded "+l.download)}
+$("bSave").onclick=()=>download(JSON.stringify(S,null,1),"application/json",".json");
+$("bCsv").onclick=()=>{let lr=-1,lc=-1;for(const k in S.cells)if(S.cells[k].v!==""){const[r,c]=k.split(",").map(Number);lr=Math.max(lr,r);lc=Math.max(lc,c)}
+ const q=v=>/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v,out=[];
+ for(let r=0;r<=lr;r++){const l=[];for(let c=0;c<=lc;c++){const v=val(r,c);l.push(q(String(v)))}out.push(l.join(","))}
+ download(out.join("\n"),"text/csv",".csv")};
+$("bOpen").onclick=()=>$("fi").click();
+$("fi").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
+ try{const t=await file.text();
+  if(/\.(csv|tsv|txt)$/i.test(file.name)){const rows=parseDelim(t,/\.tsv$/i.test(file.name)?"\t":",");
+   if(rows.length&&rows[rows.length-1].length===1&&rows[rows.length-1][0]==="")rows.pop();
+   const s=blank();s.title=file.name.replace(/\.\w+$/,"");s.nr=Math.max(60,rows.length+20);s.nc=Math.max(12,rows.reduce((m,r)=>Math.max(m,r.length),0)+1);
+   rows.forEach((row,r)=>row.forEach((v,c)=>{if(v!=="")s.cells[r+","+c]={v}}));S=s;norm()}
+  else load(JSON.parse(t));
+  a=f={r:0,c:0};save();rebuild();toast("Opened "+file.name+" – Ctrl+Z restores the previous sheet")}
+ catch{alert("That file couldn't be opened. Use a MiniSheet .json file or a .csv file.")}});
+
+rebuild();save();
+})();
+</script>
+</body>
+</html>
