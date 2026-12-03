@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniSheet</title>
+  <!--<link rel="stylesheet" href="style.css">-->
+  <style>
+  *{box-sizing:border-box} :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#202632;background:#f6f7f9;font-synthesis:none}body{margin:0;min-width:720px}.topbar{height:70px;background:#fff;border-bottom:1px solid #e6e9ee;display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:24px;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:11px;min-width:180px}.brand-mark{width:34px;height:34px;border-radius:10px;background:#eaf1ff;color:#3269d6;display:grid;place-items:center;font-weight:800}.brand strong{display:block;font-size:15px;letter-spacing:-.2px}.brand small{display:block;color:#89919e;font-size:11px;margin-top:2px}.toolbar{display:flex;align-items:center;gap:8px}.tool,.primary{border:1px solid #e0e4ea;background:#fff;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:650;color:#3d4654;cursor:pointer;white-space:nowrap}.tool:hover{background:#f7f8fa}.tool.subtle{border-color:transparent;color:#657080}.primary{background:#3269d6;color:white;border-color:#3269d6}.primary:hover{background:#285bbf}.link-toggle{display:flex;align-items:center;gap:9px;padding:5px 10px;border:1px solid #e4e8ee;border-radius:9px;cursor:pointer}.toggle-copy b{display:block;font-size:11px}.toggle-copy small{font-size:10px;color:#718096}.link-toggle input{position:absolute;opacity:0;pointer-events:none}.switch{width:31px;height:18px;background:#c4cbd5;border-radius:20px;position:relative;transition:.18s}.switch:after{content:"";position:absolute;width:12px;height:12px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.18s}.link-toggle input:checked+.switch{background:#3269d6}.link-toggle input:checked+.switch:after{transform:translateX(13px)}.toolbar-separator{height:26px;width:1px;background:#e8ebef;margin:0 3px}main{max-width:1500px;margin:0 auto;padding:34px 34px 24px}.sheet-heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:25px}.sheet-heading h1{font-size:24px;letter-spacing:-.7px;margin:0 0 6px}.sheet-heading p{font-size:12px;color:#89919e;margin:0}.sheet-meta{font-size:11px;color:#7b8491;display:flex;align-items:center;gap:7px}.save-dot{width:7px;height:7px;background:#35a875;border-radius:50%}.table-tools{display:flex;align-items:center;gap:14px;margin-bottom:12px}.search-wrap{height:35px;width:260px;border:1px solid #e1e5eb;border-radius:8px;background:#fff;display:flex;align-items:center;padding:0 10px;gap:8px;color:#8a94a2}.search-wrap input{border:0;outline:0;width:100%;font:inherit;font-size:12px;background:transparent}.hint{font-size:11px;color:#9aa2ad}.text-button{border:0;background:transparent;color:#3269d6;font-size:11px;font-weight:650;cursor:pointer;padding:8px}.table-tools .text-button{margin-left:auto}.grid-shell{background:#fff;border:1px solid #e2e6ec;border-radius:11px;min-height:330px;overflow:hidden;box-shadow:0 2px 8px #1b2b4208}.grid-scroll{overflow:auto;max-height:calc(100vh - 280px)}table{border-collapse:separate;border-spacing:0;min-width:100%;table-layout:fixed}thead th{height:43px;background:#f8f9fb;border-bottom:1px solid #e6e9ee;border-right:1px solid #edf0f3;text-align:left;padding:0 12px;font-size:11px;color:#5e6877;font-weight:700;white-space:nowrap}thead th:first-child{width:48px;text-align:center;color:#a0a7b1}thead th:not(:first-child){min-width:180px}tbody td{height:42px;border-bottom:1px solid #eef0f3;border-right:1px solid #f0f2f5;padding:0 12px;font-size:12px;color:#343d49;position:relative;white-space:pre-wrap;overflow-wrap:anywhere}tbody tr:last-child td{border-bottom:0}tbody td:first-child{background:#fafbfc;text-align:center;color:#a0a7b1;font-size:10px;padding:0;width:48px}tbody td.cell{cursor:cell}tbody td.cell:hover{background:#f8faff}tbody td.selected{outline:2px solid #4779df;outline-offset:-2px;background:#f7faff;z-index:1}tbody td.editing{padding:0;outline:2px solid #3269d6;outline-offset:-2px;z-index:2}td input.cell-editor,td textarea.cell-editor{width:100%;height:100%;min-height:41px;border:0;outline:0;padding:10px 11px;font:inherit;font-size:12px;color:#202632;background:#fff;resize:vertical}a.cell-link{color:#3269d6;text-decoration:none}a.cell-link:hover{text-decoration:underline}.filter-head{display:flex;align-items:center;gap:8px}.filter-head button{border:0;background:transparent;color:#8792a1;cursor:pointer;font-size:13px;padding:2px}.filter-head button:hover{color:#3269d6}.empty-state{text-align:center;padding:65px 20px;color:#87919e}.empty-state h2{font-size:16px;color:#3b4552;margin:12px 0 5px}.empty-state p{font-size:12px;margin:0 0 18px}.empty-icon{font-size:34px;color:#b2c4e8}.statusbar{display:flex;justify-content:space-between;padding:12px 2px;color:#98a0ab;font-size:10px}.statusbar i{font-style:normal;padding:0 5px}.dialog{border:0;border-radius:13px;padding:0;width:min(390px,calc(100vw - 32px));box-shadow:0 18px 60px #15233b33}.dialog::backdrop{background:#17203355}.dialog form{padding:20px}.dialog-head{display:flex;justify-content:space-between;align-items:flex-start}.dialog-head h2{font-size:16px;margin:0 0 5px}.dialog-head p{font-size:11px;color:#89919e;margin:0 0 16px}.icon-button{border:0;background:transparent;font-size:22px;color:#89919e;cursor:pointer}.filter-search{width:100%;border:1px solid #e1e5eb;border-radius:7px;padding:9px 10px;font-size:12px;outline-color:#3269d6}.filter-values{max-height:230px;overflow:auto;margin:10px 0}.filter-value{display:flex;align-items:center;gap:9px;padding:7px 3px;font-size:12px;color:#46505e}.filter-value input{accent-color:#3269d6}.dialog-actions{display:flex;align-items:center;gap:8px;border-top:1px solid #edf0f3;padding-top:13px}.dialog-actions span{flex:1}.dialog-actions .tool,.dialog-actions .primary{padding:8px 10px}.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#202a38;color:#fff;padding:10px 15px;border-radius:8px;font-size:12px;transition:.2s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:900px){.topbar{padding:0 14px}.brand{min-width:auto}.brand small{display:none}.toolbar{gap:5px}.tool,.primary{padding:8px}.toolbar-separator{display:none}main{padding:25px 14px}.hint{display:none}}
+/* v1.1: compact long URLs and clearer row/column management */
+a.cell-link{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody td.row-number{position:relative}
+.row-delete{position:absolute;right:3px;top:50%;transform:translateY(-50%);border:0;background:#fff;color:#c14b54;border-radius:4px;width:20px;height:20px;display:none;cursor:pointer;font-size:15px;line-height:18px}
+tbody tr:hover .row-delete{display:block}
+.row-number span{display:inline}
+.column-menu{border:0;background:transparent;color:#8993a1;cursor:pointer;padding:2px 5px;border-radius:5px;font-size:14px}
+.column-menu:hover{background:#eaf0fb;color:#3269d6}
+.header-actions{display:flex;align-items:center;gap:5px;justify-content:space-between}
+
+/* v1.2: inline headers and selection-based actions */
+.tool.danger{color:#bd4650;border-color:#f0d9dc;background:#fff}
+.tool.danger:hover:not(:disabled){background:#fff4f4}
+.tool:disabled{opacity:.38;cursor:not-allowed}
+thead th .column-title{display:block;width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:text}
+thead th .column-title-input{width:100%;min-width:70px;border:1px solid #3269d6;border-radius:5px;padding:5px 6px;font:inherit;font-size:11px;outline:0}
+thead th.col-selected{background:#eaf1ff;box-shadow:inset 0 -2px #4779df}
+tbody td.row-number{cursor:pointer}
+tbody td.row-number.row-selected{background:#eaf1ff;color:#3269d6;font-weight:700}
+tbody td.row-number:hover{background:#f0f4fc}
+tbody td.row-number .row-delete{display:none}
+tbody tr:hover .row-delete{display:none}
+tbody td.cell{user-select:text}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">M</div><div><strong>MiniSheet</strong><small>Simple spreadsheet</small></div></div>
+    <div class="toolbar">
+      <button id="addRow" class="tool">＋ Row</button>
+      <button id="addCol" class="tool">＋ Column</button>
+      <button id="filterBtn" class="tool">☷ Filter</button>
+      <button id="renameColumn" class="tool" disabled>Rename column</button>
+      <button id="deleteSelected" class="tool danger" disabled>Delete selected</button>
+      <label class="link-toggle"><span class="toggle-copy"><b>Links</b><small id="linkState">Enabled</small></span><input id="linksEnabled" type="checkbox" checked><span class="switch"></span></label>
+      <span class="toolbar-separator"></span>
+      <button id="newSheet" class="tool subtle">New</button>
+      <button id="openFile" class="tool subtle">Open</button>
+      <button id="saveFile" class="tool primary">Save file</button>
+      <input id="fileInput" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main>
+    <section class="sheet-heading">
+      <div><h1 id="sheetTitle">Untitled sheet</h1><p>Click a cell to select · Double-click or press Enter to edit</p></div>
+      <div class="sheet-meta"><span class="save-dot"></span><span id="saveStatus">Saved in this browser</span></div>
+    </section>
+    <section class="table-tools">
+      <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Search this sheet…"></div>
+      <div class="hint" id="filterHint">Tip: paste tab-separated cells directly from Excel</div>
+      <button id="clearFilters" class="text-button" hidden>Clear filters</button>
+    </section>
+    <section class="grid-shell">
+      <div class="grid-scroll" id="gridScroll">
+        <table id="sheetGrid" aria-label="Spreadsheet"><thead></thead><tbody></tbody></table>
+      </div>
+      <div class="empty-state" id="emptyState" hidden><div class="empty-icon">▦</div><h2>Your sheet is empty</h2><p>Add a row or paste data to get started.</p><button class="primary" id="emptyAdd">＋ Add first row</button></div>
+    </section>
+    <footer class="statusbar"><span id="dimensions">5 rows · 4 columns</span><span>MiniSheet v1 <i>•</i> Your data stays on this device</span></footer>
+  </main>
+
+  <dialog id="filterDialog" class="dialog">
+    <form method="dialog" id="filterForm">
+      <div class="dialog-head"><div><h2>Filter column</h2><p id="filterColumnName">Choose values to show</p></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div>
+      <input id="filterSearch" class="filter-search" placeholder="Find a value…">
+      <div id="filterValues" class="filter-values"></div>
+      <div class="dialog-actions"><button type="button" class="text-button" id="selectAll">Select all</button><span></span><button class="tool" value="cancel">Cancel</button><button class="primary" id="applyFilter" value="apply">Apply filter</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script>
+  (() => {
+  const $ = id => document.getElementById(id);
+  const defaultData = () => ({
+    title: "Untitled sheet",
+    columns: ["Column 1", "Column 2", "Column 3", "Column 4"],
+    rows: Array.from({length:5}, () => ["","","",""])
+  });
+  let data = loadDraft() || defaultData();
+  let selected = null, editing = false, activeFilterCol = null;
+  let selectedRows = new Set(), selectedCols = new Set(), selectionType = null;
+  let filters = {};
+  const grid = $("sheetGrid");
+
+  function loadDraft(){ try { const raw=localStorage.getItem("minisheet-draft-v1"); return raw?JSON.parse(raw):null; } catch { return null; } }
+  function persist(){ try { localStorage.setItem("minisheet-draft-v1",JSON.stringify(data)); $("saveStatus").textContent="Saved in this browser"; } catch { $("saveStatus").textContent="Browser storage unavailable"; } }
+  function toast(message){ const t=$("toast"); t.textContent=message; t.classList.add("show"); clearTimeout(toast.timer); toast.timer=setTimeout(()=>t.classList.remove("show"),2100); }
+  function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function isUrl(s){return /^https?:\/\/\S+$/i.test(String(s||"").trim());}
+  function visibleRows(){
+    const q=$("searchInput").value.trim().toLowerCase();
+    return data.rows.map((row,index)=>({row,index})).filter(({row})=>{
+      if(!row.every((v,c)=>filters[c]===undefined || filters[c].has(String(v)))) return false;
+      return !q || row.some(v=>String(v).toLowerCase().includes(q));
+    });
+  }
+  function render(){
+    $("sheetTitle").textContent=data.title;
+    const head=grid.querySelector("thead"), body=grid.querySelector("tbody");
+    head.innerHTML="<tr><th>#</th>"+data.columns.map((c,i)=>`<th data-column-header="${i}" class="${selectedCols.has(i)?"col-selected":""}"><div class="header-actions"><span class="column-title" data-rename-col="${i}" title="Double-click to rename">${escapeHtml(c)}</span><span><button data-filter="${i}" title="Filter ${escapeHtml(c)}">⌄</button></span></div></th>`).join("")+"</tr>";
+    const rows=visibleRows();
+    body.innerHTML=rows.map(({row,index})=>`<tr><td class="row-number ${selectedRows.has(index)?"row-selected":""}" data-select-row="${index}" title="Select row">${index+1}</td>${data.columns.map((_,col)=>{const value=String(row[col]??"");const content=isUrl(value)&&$("linksEnabled").checked?`<a class="cell-link" title="${escapeHtml(value)}" href="${escapeHtml(value)}" target="_blank" rel="noopener noreferrer">${escapeHtml(value)}</a>`:escapeHtml(value);return `<td class="cell" tabindex="0" data-row="${index}" data-col="${col}">${content}</td>`}).join("")}</tr>`).join("");
+    $("dimensions").textContent=`${data.rows.length} rows · ${data.columns.length} columns`;
+    $("emptyState").hidden=data.rows.length!==0;
+    $("gridScroll").style.display=data.rows.length?"block":"none";
+    $("clearFilters").hidden=!Object.keys(filters).length && !$("searchInput").value;
+    document.querySelectorAll("[data-filter]").forEach(btn=>btn.addEventListener("click",e=>{e.stopPropagation();openFilter(Number(btn.dataset.filter));}));
+    document.querySelectorAll("[data-column-header]").forEach(th=>th.addEventListener("click",e=>{if(e.target.closest("button"))return;const col=Number(th.dataset.columnHeader);if(e.shiftKey&&selectionType==="column"&&selectedCols.size){const anchor=[...selectedCols][0];selectedCols=new Set(Array.from({length:Math.abs(col-anchor)+1},(_,k)=>Math.min(col,anchor)+k));}else selectedCols=new Set([col]);selectedRows.clear();selectionType="column";updateSelectionUI();renderSelectionOnly();}));
+    document.querySelectorAll("[data-rename-col]").forEach(span=>span.addEventListener("dblclick",e=>{e.stopPropagation();renameColumnInline(Number(span.dataset.renameCol));}));
+    body.querySelectorAll("[data-select-row]").forEach(td=>td.addEventListener("click",e=>{const row=Number(td.dataset.selectRow);if(e.shiftKey&&selectionType==="row"&&selectedRows.size){const anchor=[...selectedRows][0];selectedRows=new Set(Array.from({length:Math.abs(row-anchor)+1},(_,k)=>Math.min(row,anchor)+k));}else selectedRows=new Set([row]);selectedCols.clear();selectionType="row";updateSelectionUI();renderSelectionOnly();}));
+    body.querySelectorAll("td.cell").forEach(cell=>{
+      cell.addEventListener("click",e=>{
+        if($("linksEnabled").checked && e.target.closest("a")) return;
+        selectCell(cell);
+      });
+      cell.addEventListener("dblclick",()=>startEdit(cell));
+      cell.addEventListener("keydown",handleCellKey);
+    });
+  }
+  function renameColumnInline(col){
+    const span=grid.querySelector(`[data-rename-col="${col}"]`);
+    if(!span)return;
+    const input=document.createElement("input");
+    input.className="column-title-input";input.value=data.columns[col];span.replaceWith(input);
+    input.focus();input.select();
+    let finished=false;
+    const finish=save=>{
+      if(finished)return;finished=true;
+      if(save){const value=input.value.trim();if(value)data.columns[col]=value;persist();}
+      render();if(save)toast("Column renamed");
+    };
+    input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();finish(true);}if(e.key==="Escape"){e.preventDefault();finish(false);}});
+    input.addEventListener("blur",()=>finish(true));
+  }
+  function updateSelectionUI(){
+    $("renameColumn").disabled=selectionType!=="column"||selectedCols.size!==1;
+    $("deleteSelected").disabled=!selectionType||(!selectedRows.size&&!selectedCols.size);
+    $("deleteSelected").textContent=selectedRows.size>1?"Delete rows":selectedCols.size>1?"Delete columns":selectedRows.size?"Delete row":"Delete column";
+  }
+  function renderSelectionOnly(){
+    grid.querySelectorAll("[data-column-header]").forEach(th=>th.classList.toggle("col-selected",selectedCols.has(Number(th.dataset.columnHeader))));
+    grid.querySelectorAll("[data-select-row]").forEach(td=>td.classList.toggle("row-selected",selectedRows.has(Number(td.dataset.selectRow))));
+  }
+  function deleteSelection(){
+    if(selectionType==="row"&&selectedRows.size){
+      const count=selectedRows.size;
+      if(!confirm(`Delete ${count} selected row${count===1?"":"s"}?`))return;
+      [...selectedRows].sort((a,b)=>b-a).forEach(i=>data.rows.splice(i,1));
+      selectedRows.clear();selectionType=null;persist();render();updateSelectionUI();toast(`${count} row${count===1?"":"s"} deleted`);
+    } else if(selectionType==="column"&&selectedCols.size){
+      if(data.columns.length-selectedCols.size<1){alert("A sheet must have at least one column.");return;}
+      const count=selectedCols.size;
+      if(!confirm(`Delete ${count} selected column${count===1?"":"s"} and their cell contents?`))return;
+      [...selectedCols].sort((a,b)=>b-a).forEach(i=>{data.columns.splice(i,1);data.rows.forEach(row=>row.splice(i,1));});
+      filters={};selectedCols.clear();selectionType=null;persist();render();updateSelectionUI();toast(`${count} column${count===1?"":"s"} deleted`);
+    }
+  }
+  function selectCell(cell){document.querySelectorAll("td.selected").forEach(x=>x.classList.remove("selected"));cell.classList.add("selected");selected={row:+cell.dataset.row,col:+cell.dataset.col};selectedRows.clear();selectedCols.clear();selectionType="cell";updateSelectionUI();renderSelectionOnly();}
+  function startEdit(cell){
+    if(editing)return; selectCell(cell); editing=true;
+    const {row,col}=selected, value=data.rows[row][col]??"";
+    cell.classList.add("editing"); cell.innerHTML="";
+    const editor=document.createElement(value.length>75?"textarea":"input"); editor.className="cell-editor"; editor.value=value;
+    editor.setAttribute("aria-label","Edit cell"); cell.appendChild(editor); editor.focus(); editor.select();
+    const finish=save=>{if(!editing)return;editing=false;if(save){data.rows[row][col]=editor.value;persist();}render();const next=grid.querySelector(`td[data-row="${row}"][data-col="${col}"]`);if(next)selectCell(next);};
+    editor.addEventListener("blur",()=>finish(true));
+    editor.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();finish(false);}else if(e.key==="Enter"&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();finish(true);} });
+  }
+  function handleCellKey(e){
+    const cell=e.currentTarget;
+    if(e.key==="Enter"||e.key==="F2"){e.preventDefault();startEdit(cell);}
+    else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
+      e.preventDefault();const r=+cell.dataset.row,c=+cell.dataset.col;
+      const nr=Math.max(0,Math.min(data.rows.length-1,r+(e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0)));
+      const nc=Math.max(0,Math.min(data.columns.length-1,c+(e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0)));
+      const target=grid.querySelector(`td[data-row="${nr}"][data-col="${nc}"]`);if(target){target.tabIndex=0;target.focus();selectCell(target);}
+    }
+  }
+  function addRow(){data.rows.push(Array(data.columns.length).fill(""));persist();render();toast("Row added");}
+  function addCol(){const name=prompt("Column name:",`Column ${data.columns.length+1}`);if(name===null)return;data.columns.push(name.trim()||`Column ${data.columns.length+1}`);data.rows.forEach(r=>r.push(""));persist();render();toast("Column added");}
+  function openFilter(col){
+    activeFilterCol=col;const values=[...new Set(data.rows.map(r=>String(r[col]??"")))].sort((a,b)=>a.localeCompare(b));
+    $("filterColumnName").textContent=data.columns[col];$("filterSearch").value="";
+    const selectedValues=filters[col]||new Set(values);
+    $("filterValues").innerHTML=values.map((v,i)=>`<label class="filter-value"><input type="checkbox" value="${escapeHtml(v)}" ${selectedValues.has(v)?"checked":""}><span>${escapeHtml(v||"(Blank)")}</span></label>`).join("")||'<p class="hint">No values in this column.</p>';
+    $("filterDialog").showModal();
+  }
+  $("filterSearch").addEventListener("input",()=>{const q=$("filterSearch").value.toLowerCase();$("filterValues").querySelectorAll(".filter-value").forEach(el=>el.hidden=!el.textContent.toLowerCase().includes(q));});
+  $("selectAll").addEventListener("click",()=>{$("filterValues").querySelectorAll("input").forEach(x=>x.checked=true);});
+  $("applyFilter").addEventListener("click",e=>{e.preventDefault();const all=[...new Set(data.rows.map(r=>String(r[activeFilterCol]??"")))];const checked=[...$("filterValues").querySelectorAll("input:checked")].map(x=>x.value);if(checked.length===all.length)delete filters[activeFilterCol];else filters[activeFilterCol]=new Set(checked);$("filterDialog").close();render();});
+  $("addRow").onclick=addRow;$("emptyAdd").onclick=addRow;$("addCol").onclick=addCol;
+  $("renameColumn").onclick=()=>{if(selectionType==="column"&&selectedCols.size===1)renameColumnInline([...selectedCols][0]);};
+  $("deleteSelected").onclick=deleteSelection;
+  $("linksEnabled").addEventListener("change",()=>{$("linkState").textContent=$("linksEnabled").checked?"Enabled":"Disabled";render();});
+  $("searchInput").addEventListener("input",render);
+  $("clearFilters").onclick=()=>{filters={};$("searchInput").value="";render();};
+  $("filterBtn").onclick=()=>openFilter(0);
+  $("newSheet").onclick=()=>{if(!confirm("Start a new sheet? Save your current sheet first if you want to keep it."))return;data=defaultData();filters={};persist();render();};
+  $("saveFile").onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(data.title||"minisheet").replace(/[^a-z0-9-_]+/gi,"_")+".json";a.click();URL.revokeObjectURL(url);toast("Spreadsheet file downloaded");};
+  $("openFile").onclick=()=>$("fileInput").click();
+  $("fileInput").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(!Array.isArray(parsed.columns)||!Array.isArray(parsed.rows))throw new Error("Invalid sheet");const importedColumns=parsed.columns.map(String);data={title:parsed.title||"Untitled sheet",columns:importedColumns,rows:parsed.rows.map(r=>importedColumns.map((_,i)=>String(r[i]??"")))};filters={};persist();render();toast("Spreadsheet opened");}catch{alert("That file doesn't look like a MiniSheet JSON file.");}e.target.value="";});
+  // Paste Excel/Sheets tabular data into the selected cell.
+  document.addEventListener("paste",e=>{
+    if(editing||!selected)return;const text=e.clipboardData?.getData("text");if(!text||!text.includes("\t")&&!text.includes("\n"))return;
+    e.preventDefault();const matrix=text.replace(/\r\n/g,"\n").replace(/\r/g,"\n").split("\n");if(matrix[matrix.length-1]==="")matrix.pop();matrix.forEach((line,ri)=>line.split("\t").forEach((v,ci)=>{const r=selected.row+ri,c=selected.col+ci;while(data.rows.length<=r)data.rows.push(Array(data.columns.length).fill(""));while(data.columns.length<=c){data.columns.push(`Column ${data.columns.length+1}`);data.rows.forEach(row=>row.push(""));}data.rows[r][c]=v;}));persist();render();toast("Pasted cells");
+  });
+  // Basic keyboard shortcut for deleting selected cell contents.
+  document.addEventListener("keydown",e=>{if(editing||!selected||["INPUT","TEXTAREA"].includes(document.activeElement.tagName))return;if(e.key==="Delete"||e.key==="Backspace"){data.rows[selected.row][selected.col]="";persist();render();toast("Cell cleared");}});
+  render();updateSelectionUI();
+})();
+</script>
+</body>
+</html>
