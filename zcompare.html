@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zip Compare</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--ink:#1d2533;--mute:#5d6878;--line:#d7dde6;--accent:#2f5bd3;
+--add:#e3f5e8;--addk:#1d7a3c;--del:#fbe6e6;--delk:#b3261e;--chg:#fdf1d8;--chgk:#8a5a00;--same:#eef1f5;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#151a22;--panel:#1d2430;--ink:#e5e9f0;--mute:#98a3b3;--line:#323c4b;--accent:#7d9cf5;
+--add:#173a24;--addk:#7fd69a;--del:#43201f;--delk:#f29b94;--chg:#3d311a;--chgk:#f0c66b;--same:#232b37;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+p.sub{color:var(--mute);margin:0 0 20px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.pick{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:20px;background:var(--panel);cursor:pointer;text-align:center}
+.drop.over{border-color:var(--accent)}
+.drop b{display:block;font-size:1.05rem}
+.drop span{color:var(--mute);font-size:.9rem;word-break:break-all}
+.drop input{display:none}
+.opts{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:16px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 12px;border-radius:6px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.err{color:var(--delk)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.filters button.on{outline:2px solid var(--ink)}
+.f-del{background:var(--del)}.f-add{background:var(--add)}.f-chg{background:var(--chg)}.f-same{background:var(--same)}
+input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);flex:1;min-width:180px}
+.wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{cursor:pointer;user-select:none;position:sticky;top:0;background:var(--panel)}
+td.path{white-space:normal;word-break:break-all}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.del td:first-child{box-shadow:inset 4px 0 var(--delk)}tr.add td:first-child{box-shadow:inset 4px 0 var(--addk)}
+tr.chg td:first-child,tr.crc td:first-child{box-shadow:inset 4px 0 var(--chgk)}
+.tag{font-size:.8rem;padding:1px 8px;border-radius:10px}
+.del .tag{background:var(--del);color:var(--delk)}.add .tag{background:var(--add);color:var(--addk)}
+.chg .tag,.crc .tag{background:var(--chg);color:var(--chgk)}.same .tag{background:var(--same);color:var(--mute)}
+.note{color:var(--mute);font-size:.85rem;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Zip Compare</h1>
+<p class="sub">Pick two zip files to see which files are missing, added or changed. Everything runs in this browser; nothing is uploaded.</p>
+
+<div class="pick">
+  <label class="drop" id="dA"><input type="file" accept=".zip" id="fA"><b>Zip A (original)</b><span id="nA">Click or drop a .zip here</span></label>
+  <label class="drop" id="dB"><input type="file" accept=".zip" id="fB"><b>Zip B (to compare)</b><span id="nB">Click or drop a .zip here</span></label>
+</div>
+
+<div class="opts">
+  <label><input type="checkbox" id="strip" checked> Ignore each zip’s top-level folder</label>
+  <label><input type="checkbox" id="icase"> Ignore letter case in names</label>
+  <button class="primary" id="go" disabled>Compare</button>
+  <span id="msg"></span>
+</div>
+
+<section id="out" hidden>
+  <div class="filters" id="filters"></div>
+  <div class="opts" style="margin-top:0">
+    <input type="search" id="q" placeholder="Filter by file name">
+    <button id="csv">Export CSV</button>
+  </div>
+  <div class="wrap"><table>
+    <thead><tr><th data-k="status">Status</th><th data-k="path">File</th><th data-k="a">Size in A</th><th data-k="b">Size in B</th><th data-k="d">Difference</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="note">“Content differs” means the size matches but the checksum (CRC-32) stored in the zip doesn’t, so the file changed.</p>
+</section>
+</main>
+
+<script>
+const files = {A:null, B:null};
+const $ = id => document.getElementById(id);
+
+function setFile(k, f){
+  if(!f) return;
+  files[k] = f;
+  $('n'+k).textContent = f.name + ' (' + fmt(f.size) + ')';
+  $('go').disabled = !(files.A && files.B);
+}
+['A','B'].forEach(k=>{
+  $('f'+k).onchange = e => setFile(k, e.target.files[0]);
+  const d = $('d'+k);
+  d.ondragover = e => {e.preventDefault(); d.classList.add('over');};
+  d.ondragleave = () => d.classList.remove('over');
+  d.ondrop = e => {e.preventDefault(); d.classList.remove('over'); setFile(k, e.dataTransfer.files[0]);};
+});
+
+function fmt(n){
+  if(n == null) return '';
+  const u=['B','KB','MB','GB','TB']; let i=0, v=Math.abs(n);
+  while(v>=1024 && i<4){v/=1024;i++;}
+  return (n<0?'-':'') + (i ? v.toFixed(1) : v) + ' ' + u[i];
+}
+
+const readBuf = (f, s, e) => f.slice(s, e).arrayBuffer().then(b => new DataView(b));
+const u64 = (v, o) => v.getUint32(o, true) + v.getUint32(o+4, true) * 4294967296;
+
+// Reads only the zip's central directory: names, sizes and CRCs, without extracting anything.
+async function readZip(f){
+  const tailStart = Math.max(0, f.size - 65557);
+  const t = await readBuf(f, tailStart, f.size);
+  let eo = -1;
+  for(let i = t.byteLength - 22; i >= 0; i--) if(t.getUint32(i, true) === 0x06054b50){eo = i; break;}
+  if(eo < 0) throw new Error(f.name + ' is not a valid zip file.');
+  let count = t.getUint16(eo+10, true), cdSize = t.getUint32(eo+12, true), cdOff = t.getUint32(eo+16, true);
+  if(cdOff === 0xFFFFFFFF || count === 0xFFFF){ // ZIP64
+    const lo = eo - 20;
+    if(lo >= 0 && t.getUint32(lo, true) === 0x07064b50){
+      const z64 = u64(t, lo+8), r = await readBuf(f, z64, z64+56);
+      count = u64(r, 32); cdSize = u64(r, 40); cdOff = u64(r, 48);
+    }
+  }
+  const v = await readBuf(f, cdOff, cdOff + cdSize);
+  const dec = new TextDecoder('utf-8'), out = new Map();
+  let p = 0;
+  while(p + 46 <= v.byteLength && v.getUint32(p, true) === 0x02014b50){
+    const crc = v.getUint32(p+16, true);
+    let size = v.getUint32(p+24, true), csize = v.getUint32(p+20, true);
+    const nl = v.getUint16(p+28, true), xl = v.getUint16(p+30, true), cl = v.getUint16(p+32, true);
+    const name = dec.decode(new Uint8Array(v.buffer, v.byteOffset+p+46, nl));
+    let x = p + 46 + nl; const xe = x + xl;
+    while(x + 4 <= xe){
+      const id = v.getUint16(x, true), len = v.getUint16(x+2, true);
+      if(id === 1){ let q = x+4;
+        if(size === 0xFFFFFFFF){ size = u64(v, q); q += 8; }
+        if(csize === 0xFFFFFFFF){ csize = u64(v, q); }
+      }
+      x += 4 + len;
+    }
+    if(!name.endsWith('/')) out.set(name.replace(/\\/g,'/'), {size, crc});
+    p = xe + cl;
+  }
+  return out;
+}
+
+function normalize(map){
+  const strip = $('strip').checked, icase = $('icase').checked, res = new Map();
+  let root = null;
+  if(strip){
+    const tops = new Set([...map.keys()].map(k => k.includes('/') ? k.split('/')[0] : ''));
+    if(tops.size === 1 && !tops.has('')) root = [...tops][0] + '/';
+  }
+  for(const [k, val] of map){
+    let key = root && k.startsWith(root) ? k.slice(root.length) : k;
+    res.set(icase ? key.toLowerCase() : key, {...val, name:key});
+  }
+  return res;
+}
+
+const LABEL = {del:'Missing in B', add:'Only in B', chg:'Size differs', crc:'Content differs', same:'Identical'};
+let rows = [], filter = 'diff', sortK = 'status', sortDir = 1;
+
+$('go').onclick = async () => {
+  $('msg').textContent = 'Reading…'; $('msg').className = '';
+  try{
+    const [a, b] = (await Promise.all([readZip(files.A), readZip(files.B)])).map(normalize);
+    rows = [];
+    for(const [k, x] of a){
+      const y = b.get(k);
+      if(!y) rows.push({status:'del', path:x.name, a:x.size, b:null, d:-x.size});
+      else rows.push({status: x.size !== y.size ? 'chg' : x.crc !== y.crc ? 'crc' : 'same', path:x.name, a:x.size, b:y.size, d:y.size - x.size});
+    }
+    for(const [k, y] of b) if(!a.has(k)) rows.push({status:'add', path:y.name, a:null, b:y.size, d:y.size});
+    $('msg').textContent = a.size + ' files in A, ' + b.size + ' files in B.';
+    $('out').hidden = false; render();
+  }catch(e){ $('msg').textContent = e.message; $('msg').className = 'err'; }
+};
+
+const ORDER = {del:0, add:1, chg:2, crc:3, same:4};
+function visible(){
+  const q = $('q').value.toLowerCase();
+  return rows.filter(r => (filter === 'all' || (filter === 'diff' ? r.status !== 'same' : r.status === filter)) && r.path.toLowerCase().includes(q))
+    .sort((x, y) => {
+      let a = x[sortK], b = y[sortK];
+      if(sortK === 'status'){ a = ORDER[a]; b = ORDER[b]; if(a === b){ a = x.path; b = y.path; } }
+      if(a == null) a = -Infinity; if(b == null) b = -Infinity;
+      return (a > b ? 1 : a < b ? -1 : 0) * sortDir;
+    });
+}
+
+function render(){
+  const c = {all:rows.length, diff:rows.filter(r => r.status !== 'same').length};
+  for(const s in LABEL) c[s] = rows.filter(r => r.status === s).length;
+  const btns = [['diff','All differences',''],['del',LABEL.del,'f-del'],['add',LABEL.add,'f-add'],['chg',LABEL.chg,'f-chg'],['crc',LABEL.crc,'f-chg'],['same',LABEL.same,'f-same'],['all','Everything','']];
+  $('filters').innerHTML = btns.map(([k, l, cl]) => `<button data-f="${k}" class="${cl} ${filter===k?'on':''}">${l} (${c[k]})</button>`).join('');
+  const vis = visible();
+  $('rows').innerHTML = vis.length ? vis.slice(0, 5000).map(r =>
+    `<tr class="${r.status}"><td><span class="tag">${LABEL[r.status]}</span></td><td class="path">${esc(r.path)}</td><td class="n">${fmt(r.a)}</td><td class="n">${fmt(r.b)}</td><td class="n">${r.d ? (r.d > 0 ? '+' : '') + fmt(r.d) : ''}</td></tr>`).join('')
+    : '<tr><td colspan="5">No files match this filter.</td></tr>';
+}
+const esc = s => s.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+
+$('filters').onclick = e => { const f = e.target.dataset.f; if(f){ filter = f; render(); } };
+$('q').oninput = render;
+document.querySelector('thead').onclick = e => {
+  const k = e.target.dataset.k; if(!k) return;
+  sortDir = sortK === k ? -sortDir : 1; sortK = k; render();
+};
+$('csv').onclick = () => {
+  const lines = [['Status','File','Size A (bytes)','Size B (bytes)','Difference (bytes)']]
+    .concat(visible().map(r => [LABEL[r.status], r.path, r.a ?? '', r.b ?? '', r.d]))
+    .map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/csv'}));
+  a.download = 'zip-comparison.csv'; a.click();
+};
+</script>
+</body>
+</html>
