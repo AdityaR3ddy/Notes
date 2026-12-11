@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Migration Hub</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f3f6fa;--surface:#fff;--surface-2:#f7f9fc;--fg:#172033;--muted:#66738a;
+  --line:#e1e7ef;--accent:#635bdb;--accent-soft:#efedff;--good:#12805c;--warn:#a66a12;
+  --bad:#c2413a;--shadow:0 12px 32px rgba(26,39,65,.08);--radius:14px;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1420;--surface:#141e2d;--surface-2:#192536;--fg:#edf2fa;--muted:#9aa8bc;--line:#29374a;--accent:#a39cff;--accent-soft:#2b2850;--good:#54c99a;--warn:#e6ad55;--bad:#ff8179;--shadow:0 14px 34px rgba(0,0,0,.24)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-size:14px;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1600px;margin:auto;padding:13px 22px;display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:180px}.brand-mark{width:34px;height:34px;border-radius:11px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:-1px}.brand h1{font-size:16px;margin:0;letter-spacing:-.3px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.env-tabs{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2)}
+.env-tabs button{border:0;background:transparent;color:var(--muted);border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;letter-spacing:.3px}.env-tabs button.active{background:var(--env,var(--accent));color:white;box-shadow:0 2px 8px color-mix(in srgb,var(--env,var(--accent)) 28%,transparent)}.env-tabs small{font-weight:500;opacity:.78;margin-left:5px}
+.toolbar{display:flex;align-items:center;gap:8px;flex:1;min-width:min(100%,360px)}.search-wrap{position:relative;flex:1;min-width:170px}.search-wrap span{position:absolute;left:11px;top:8px;color:var(--muted);pointer-events:none}.search-wrap input{width:100%;padding-left:34px}
+input,select,textarea{color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;min-height:36px}input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+.btn{border:1px solid transparent;border-radius:9px;padding:8px 12px;background:var(--accent);color:white;font-weight:650;white-space:nowrap}.btn:hover{filter:brightness(1.06)}.btn.secondary{background:var(--surface);color:var(--fg);border-color:var(--line)}.btn.ghost{background:transparent;color:var(--muted);border-color:transparent}.btn.danger{background:color-mix(in srgb,var(--bad) 12%,var(--surface));color:var(--bad);border-color:color-mix(in srgb,var(--bad) 24%,var(--line))}
+main{max-width:1600px;margin:auto;padding:22px}.overview{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:17px}.page-title h2{margin:0;font-size:22px;letter-spacing:-.6px}.page-title p{margin:4px 0 0;color:var(--muted);font-size:13px}.stats{display:flex;gap:9px;flex-wrap:wrap}.stat{min-width:102px;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}.stat b{font-size:17px;display:block;font-variant-numeric:tabular-nums}.stat span{font-size:11px;color:var(--muted)}
+#banner{display:none;align-items:center;gap:10px;margin:0 0 14px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:11px;background:var(--accent-soft);color:var(--fg)}#banner.on{display:flex}#banner .banner-copy{flex:1}#banner b{font-size:13px}#banner small{display:block;color:var(--muted);margin-top:2px}
+#appList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.app-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 2px 8px rgba(20,34,60,.025);min-width:0;overflow:visible}.app-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}.app-head{display:flex;align-items:flex-start;gap:10px;padding:15px 16px 12px;border-bottom:1px solid var(--line)}.app-title{min-width:0;flex:1}.app-title strong{font-size:15px;word-break:break-word}.app-meta{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.tag{display:inline-flex;align-items:center;padding:3px 7px;border-radius:6px;background:var(--accent-soft);color:var(--accent);font-size:10px;font-weight:650;max-width:100%;overflow-wrap:anywhere}.tag.repo-tag{background:color-mix(in srgb,var(--good) 11%,var(--surface-2));color:var(--good)}.icon-btn{width:31px;height:31px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--muted);font-size:19px;line-height:1}.icon-btn:hover{background:var(--surface-2);border-color:var(--line);color:var(--fg)}
+.status-wrap{display:flex;align-items:center;gap:7px}.status-wrap label{font-size:11px;color:var(--muted)}.status-wrap select{max-width:155px;min-height:32px;padding:5px 8px;font-size:12px;font-weight:650}
+.app-body{padding:13px 15px 15px}.sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.section{min-width:0;border:1px solid var(--line);background:var(--surface-2);border-radius:11px;padding:10px}.section.wide{grid-column:1/-1}.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.section-head h3{font-size:11px;text-transform:uppercase;letter-spacing:.65px;color:var(--muted);margin:0}.section-head small{font-size:10px;color:var(--muted)}
+.repo-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:31px}.repo-chip{display:inline-flex;align-items:center;max-width:100%;gap:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow:hidden}.repo-main{border:0;background:transparent;color:var(--fg);text-align:left;padding:6px 9px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}.repo-main.has-link{color:var(--accent);font-weight:700}.repo-main:hover{background:var(--accent-soft)}.repo-menu{border:0;border-left:1px solid var(--line);height:29px;padding:0 8px;background:transparent;color:var(--muted);font-size:16px}.repo-menu:hover{background:var(--accent-soft);color:var(--accent)}.branch{font-size:10px;color:var(--muted);padding:0 7px 5px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.empty-link{border:1px dashed var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:6px 9px;font-size:11px}.empty-link:hover{border-color:var(--accent);color:var(--accent)}
+.jenkins-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.build-field{display:flex;align-items:center;gap:6px;flex:1;min-width:115px}.build-field label{font-size:11px;color:var(--muted);white-space:nowrap}.build-field input{min-width:0;width:100%;max-width:110px;padding:6px 8px;min-height:32px;font-variant-numeric:tabular-nums}.helper-list{display:flex;gap:6px;flex-wrap:wrap}.helper{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line);background:var(--surface);border-radius:8px;overflow:hidden;max-width:100%}.helper button{border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:650;padding:6px 8px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.helper button:hover{background:var(--accent-soft)}.helper .remove{border-left:1px solid var(--line);color:var(--muted);padding:5px 7px;font-size:13px}.helper-add{font-size:11px;padding:6px 8px;border:1px dashed var(--line);border-radius:8px;background:transparent;color:var(--muted)}.helper-add:hover{color:var(--accent);border-color:var(--accent)}
+.notes-row{display:flex;gap:8px;margin-top:10px;align-items:center}.notes-row label{font-size:11px;color:var(--muted);white-space:nowrap}.notes-row input{flex:1;min-width:0;min-height:32px;padding:6px 9px;font-size:12px}
+.empty-state{background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);padding:48px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty-state b{display:block;color:var(--fg);font-size:16px;margin-bottom:5px}
+/* Small anchored contextual menu and forms */
+#pop{position:fixed;display:none;z-index:50;min-width:205px;max-width:min(380px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);padding:5px}#pop.on{display:block}#pop .menu-item{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;background:transparent;color:var(--fg);padding:9px 10px;border-radius:7px;font-size:12px}#pop .menu-item:hover{background:var(--surface-2)}#pop .menu-item.danger{color:var(--bad)}#pop .menu-sep{height:1px;background:var(--line);margin:4px 5px}#pop form{padding:9px;display:flex;flex-direction:column;gap:9px;min-width:250px}#pop form h3{margin:0;font-size:13px}#pop label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted)}#pop input{width:100%;min-width:0}#pop .form-actions{display:flex;gap:7px;justify-content:flex-end;margin-top:2px}#pop .preview{padding:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px;line-height:1.45;overflow-wrap:anywhere}#pop .inline-check{display:flex;flex-direction:row;align-items:center;gap:7px}#pop .inline-check input{width:auto;min-height:auto}
+/* Content drawer */
+#drawer{position:fixed;inset:0 0 0 auto;width:min(1120px,94vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:-18px 0 48px rgba(0,0,0,.18);z-index:40;display:none;flex-direction:column}#drawer.on{display:flex}.drawer-head{display:flex;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);min-height:64px}.drawer-title{flex:1;min-width:0}.drawer-title b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.drawer-title small{display:block;color:var(--muted);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}.mode-tabs{display:flex;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:9px}.mode-tabs button{border:0;background:transparent;color:var(--muted);border-radius:6px;padding:6px 10px;font-size:11px}.mode-tabs button.active{background:var(--surface);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.1)}.drawer-actions{display:flex;align-items:center;gap:7px}.drawer-body{flex:1;min-height:0;position:relative;background:var(--surface)}#ed{position:absolute;inset:0}#consoleFrame{width:100%;height:100%;border:0;background:white}#consoleFallback{position:absolute;z-index:2;right:14px;top:12px}.drawer-foot{display:none;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line);background:var(--surface)}.drawer-foot.on{display:flex}.drawer-foot input{flex:1;min-width:160px}.drawer-foot .branch-input{max-width:230px}.msg{font-size:11px;color:var(--muted)}.err{color:var(--bad)}
+/* List density switch */
+.view-switch{display:inline-flex;gap:4px;margin-top:10px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.view-switch button{border:0;border-radius:6px;padding:6px 10px;background:transparent;color:var(--muted);font-size:11px;font-weight:650}
+.view-switch button.active{background:var(--surface);color:var(--fg);box-shadow:0 1px 4px rgba(0,0,0,.09)}
+#appList.compact-list{display:flex;flex-direction:column;gap:7px}
+#appList.compact-list .app-card{display:flex;align-items:center;border-radius:11px;box-shadow:none}
+#appList.compact-list .app-head{flex:1;min-width:0;border:0;padding:10px 13px;align-items:center}
+#appList.compact-list .app-title strong{font-size:13px}
+#appList.compact-list .app-meta{margin-top:3px}
+#appList.compact-list .app-body{padding:7px 12px;border-left:1px solid var(--line);min-width:210px}
+#appList.compact-list .sections{display:flex;gap:7px;align-items:center}
+#appList.compact-list .section{padding:0;border:0;background:transparent}
+#appList.compact-list .section:not(:first-child){display:none}
+#appList.compact-list .section-head{display:none}
+#appList.compact-list .repo-row{min-height:0}
+#appList.compact-list .repo-main{padding:5px 7px}
+#appList.compact-list .branch{display:none}
+#appList.compact-list .jenkins-tools{display:none}
+#appList.compact-list .notes-row{display:none}
+#appList.compact-list .status-wrap{margin-left:8px}
+#appList.compact-list .status-wrap label{display:none}
+#appList.compact-list .status-wrap select{max-width:125px}
+#drawer{width:min(1120px,100vw);max-width:100vw}
+.drawer-back{font-size:11px;padding:7px 10px}
+@media(max-width:850px){
+ #drawer{inset:0;width:100vw;height:100dvh}
+ .drawer-head{display:flex;flex-wrap:wrap;gap:7px;padding:9px 10px}
+ .drawer-title{flex:1 1 100%;max-width:none;order:0}
+ .drawer-title small{white-space:normal;overflow-wrap:anywhere}
+ .mode-tabs{order:1}
+ .drawer-actions{order:2;margin-left:auto}
+ .drawer-body{min-height:0}
+ #ed{overflow:hidden}
+ #appList.compact-list .app-card{flex-wrap:wrap}
+ #appList.compact-list .app-head{flex:1 1 100%;padding-bottom:6px}
+ #appList.compact-list .app-body{flex:1 1 100%;border-left:0;border-top:1px solid var(--line);padding:7px 12px}
+ #appList.compact-list .sections{display:grid;grid-template-columns:1fr 1fr}
+ #appList.compact-list .section{display:block!important}
+ #appList.compact-list .section:nth-child(n+3){display:none!important}
+}
+@media(max-width:650px){
+ .drawer-head{padding:8px}
+ .drawer-title{flex-basis:100%}
+ .drawer-actions .btn{padding:7px 9px}
+ .drawer-foot{max-height:34vh;overflow:auto}
+ .drawer-foot input{min-width:100%}
+}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--fg);width:min(600px,94vw);padding:0;box-shadow:var(--shadow)}dialog::backdrop{background:rgba(5,11,22,.52);backdrop-filter:blur(3px)}.dialog-head{padding:17px 19px 12px;border-bottom:1px solid var(--line)}.dialog-head h2{margin:0;font-size:17px}.dialog-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.dialog-body{padding:15px 19px}.dialog-body label{display:flex;flex-direction:column;gap:6px;margin:0 0 13px;color:var(--muted);font-size:12px}.dialog-body textarea{width:100%;resize:vertical}.dialog-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 19px;border-top:1px solid var(--line)}.setting-note{font-size:11px;color:var(--muted);line-height:1.5;margin-top:-6px;margin-bottom:13px}
+@media(max-width:1000px){#appList{grid-template-columns:1fr}.top-inner{padding:11px 14px}main{padding:15px}.brand{min-width:auto}.overview{align-items:flex-start;flex-direction:column}}
+@media(max-width:650px){.top-inner{gap:9px}.brand{width:100%}.env-tabs{overflow:auto;max-width:100%}.toolbar{min-width:100%;flex-wrap:wrap}.search-wrap{min-width:100%}.toolbar select{flex:1}.status-wrap{align-items:flex-start;flex-direction:column}.status-wrap select{max-width:130px}.sections{grid-template-columns:1fr}.section.wide{grid-column:auto}.app-head{padding:12px}.app-body{padding:11px}.stats{width:100%}.stat{flex:1;min-width:75px}#drawer{width:100vw}.drawer-head{gap:7px;padding:10px}.drawer-actions .btn{padding:7px 8px}.drawer-title{max-width:38vw}.mode-tabs button{padding:6px 7px}.drawer-foot{padding:9px}.drawer-foot input{min-width:100%}}
+
+/* Compact is a denser full-functionality layout, not a reduced-content layout. */
+#appList.compact-list .app-card{display:grid;grid-template-columns:minmax(190px,0.85fr) minmax(0,2.15fr);align-items:stretch;gap:0}
+#appList.compact-list .app-head{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 13px;border:0;border-right:1px solid var(--line)}
+#appList.compact-list .app-body{display:block;min-width:0;padding:10px 12px}
+#appList.compact-list .sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px}
+#appList.compact-list .section{display:block!important;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+#appList.compact-list .section-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 5px}
+#appList.compact-list .section-head h3{font-size:10px}
+#appList.compact-list .repo-row{display:flex;flex-wrap:wrap;gap:5px;min-height:0}
+#appList.compact-list .repo-row>div{min-width:0}
+#appList.compact-list .repo-main{padding:5px 7px}
+#appList.compact-list .branch{display:block;font-size:9px;overflow-wrap:anywhere}
+#appList.compact-list .jenkins-tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#appList.compact-list .notes-row{display:flex;margin-top:8px}
+#appList.compact-list .status-wrap{margin-left:auto}
+#appList.compact-list .status-wrap label{display:block}
+#appList.compact-list .status-wrap select{max-width:145px}
+#appList.compact-list .helper-list{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:850px){
+ #appList.compact-list .app-card{grid-template-columns:1fr}
+ #appList.compact-list .app-head{border-right:0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+ #appList.compact-list .app-body{border:0}
+ #appList.compact-list .sections{grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+ #appList.compact-list .section{display:block!important}
+ #appList.compact-list .jenkins-tools{display:flex}
+ #appList.compact-list .notes-row{display:flex}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="top-inner">
+    <div class="brand"><div class="brand-mark">M</div><div><h1>Migration Hub</h1><small>Environment & repository tracker</small></div></div>
+    <nav class="env-tabs" id="tabs" aria-label="Environment"></nav>
+    <div class="toolbar">
+      <div class="search-wrap"><span>⌕</span><input id="q" aria-label="Search apps, tags and repositories" placeholder="Search apps, deployed names, branches…"></div>
+      <select id="fs" aria-label="Filter by status"></select>
+      <button class="btn secondary" data-act="settings">Settings</button>
+      <button class="btn" data-act="addApp">＋ Add app</button>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="overview">
+    <div class="page-title"><h2 id="pageHeading">Feature environment</h2><p>Open files to inspect. Switch to Edit only when you need to change something.</p>
+      <div class="view-switch" role="group" aria-label="App list density"><button type="button" data-view="compact" id="compactView">☷ Compact</button><button type="button" data-view="expanded" id="expandedView">▤ Expanded</button></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div id="banner"><div class="banner-copy"><b id="bText">Choose a second file to compare</b><small id="bSub">Select another repository file. The comparison opens side by side.</small></div><button class="btn secondary" data-act="cancelCmp">Cancel comparison</button></div>
+  <section id="appList" aria-live="polite"></section>
+</main>
+<div id="pop" role="menu"></div>
+<aside id="drawer" aria-label="File viewer">
+  <div class="drawer-head">
+    <div class="drawer-title"><b id="dT">File</b><small id="dS"></small></div>
+    <nav class="mode-tabs" id="modes"><button data-mode="view" class="active">View</button><button data-mode="edit">Edit</button></nav>
+    <div class="drawer-actions"><a id="dW" class="btn secondary" target="_blank" rel="noopener noreferrer">GitHub ↗</a><button class="btn secondary drawer-back" data-act="closeDrawer" aria-label="Back to app list">← Back to apps</button></div>
+  </div>
+  <div class="drawer-body"><div id="ed"></div></div>
+  <div id="foot" class="drawer-foot"><input id="cm" placeholder="Commit message"><input id="nb" class="branch-input" placeholder="New branch name"><button class="btn secondary" id="cBtn">Commit to branch</button><button class="btn" id="pBtn">Create pull request</button><span id="fm" class="msg"></span></div>
+</aside>
+<dialog id="dSet">
+  <div class="dialog-head"><h2>Workspace settings</h2><p>Settings are saved in this browser. The GitHub token is only used for requests to your GitHub or GitHub Enterprise host.</p></div>
+  <div class="dialog-body">
+    <label>GitHub personal access token<input id="sTok" type="password" autocomplete="off" placeholder="ghp_… or GitHub Enterprise token"></label>
+    <label class="inline-check" style="display:flex;flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="sRem"> Remember token on this computer</label>
+    <div class="setting-note">A session-only token is cleared when the browser session ends. Remembering it stores it in this browser's local storage; avoid doing this on a shared computer. Grant only the repository permissions you need.</div>
+    <label>Statuses, one per line<textarea id="sSt" rows="8"></textarea></label>
+    <div class="setting-note">The final status in this list is treated as completed for the environment progress count. Reorder the lines to change which status counts as done.</div>
+  </div>
+  <div class="dialog-foot"><button class="btn secondary" data-act="cancelSettings">Cancel</button><button class="btn" data-act="saveSet">Save settings</button></div>
+</dialog>
+<script>
+'use strict';
+const ENVS=[{id:'feature',c:'#6d5ce7'},{id:'dev',c:'#0f8a7e'},{id:'sit',c:'#b26a00'},{id:'uat',c:'#2f6feb'},{id:'prod',c:'#c4320a'}];
+const GROUPS=[['Application repo','App file'],['Division repo','Config','Groovy'],['Config repo','app.yml','hosts.yml','AWX']];
+const $=s=>document.querySelector(s);
+const ls={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}}};
+let D;try{D=JSON.parse(ls.get('mig:data'))}catch(_){}
+D=D||{apps:[],statuses:['Not started','Config changed','PR raised','Pipeline running','Deployed','Blocked','Verified'],br:{}};
+D.apps=Array.isArray(D.apps)?D.apps:[];D.statuses=Array.isArray(D.statuses)&&D.statuses.length?D.statuses:['Not started','In progress','Blocked','Done'];D.br=D.br||{};
+let env=ls.get('mig:env')||'feature',cmp=null,cur=null,editor=null,mode='view',activeDrawerType='file',listView=ls.get('mig:view')||'expanded';
+const save=()=>ls.set('mig:data',JSON.stringify(D));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const A=n=>D.apps.find(a=>a.name===n);
+const ensureApp=a=>{a.tags=Array.isArray(a.tags)?a.tags:[];a.links=a.links||{};a.helpers=Array.isArray(a.helpers)?a.helpers:[];a.st=a.st||{};a.no=a.no||{};a.bn=a.bn||{};a.repoTags=a.repoTags||{};};D.apps.forEach(ensureApp);
+const L=(a,s,e=env)=>a.links[s+'|'+e]||'';
+const done=()=>D.statuses[D.statuses.length-1];
+const tok=()=>{try{return sessionStorage.getItem('gh')||ls.get('gh')||''}catch(_){return ''}};
+function parseGH(u){try{const x=new URL(u),p=x.pathname.split('/').filter(Boolean).map(decodeURIComponent);if(p.length<5||p[2]!=='blob')return null;return{api:x.host==='github.com'?'https://api.github.com':x.origin+'/api/v3',web:x.origin,owner:p[0],repo:p[1],rest:p.slice(3)}}catch(_){return null}}
+function branchGuess(u){const g=parseGH(u);return g?(D.br[u]||g.rest[0]||'') : ''}
+function repoTag(a,s){return a.repoTags?.[s+'|'+env]||''}
+function searchable(a){const repoBits=[...Object.entries(a.links||{}).flatMap(([k,v])=>[k,v,a.repoTags?.[k]||'',D.br?.[v]||branchGuess(v)]),...a.helpers.flatMap(h=>[h.name,h.url])];return [a.name,...a.tags,...repoBits].join(' ').toLowerCase()}
+function render(){
+  $('#appList').classList.toggle('compact-list',listView==='compact');$('#compactView').classList.toggle('active',listView==='compact');$('#expandedView').classList.toggle('active',listView==='expanded');
+  const E=ENVS.find(x=>x.id===env)||ENVS[0];document.documentElement.style.setProperty('--env',E.c);
+  $('#pageHeading').textContent=E.id[0].toUpperCase()+E.id.slice(1)+' environment';
+  $('#tabs').innerHTML=ENVS.map(x=>`<button class="${x.id===env?'active':''}" data-env="${x.id}">${x.id.toUpperCase()}<small>${D.apps.filter(a=>(a.st[x.id]||D.statuses[0])===done()).length}/${D.apps.length}</small></button>`).join('');
+  const filter=$('#fs').value;$('#fs').innerHTML='<option value="">All statuses</option>'+D.statuses.map(s=>`<option value="${esc(s)}" ${s===filter?'selected':''}>${esc(s)}</option>`).join('');
+  const q=$('#q').value.trim().toLowerCase(),st=a=>a.st[env]||D.statuses[0];
+  const list=D.apps.filter(a=>searchable(a).includes(q)&&(!filter||st(a)===filter));
+  const counts={total:D.apps.length,done:D.apps.filter(a=>st(a)===done()).length,blocked:D.apps.filter(a=>st(a).toLowerCase()==='blocked').length};
+  $('#stats').innerHTML=`<div class="stat"><b>${counts.total}</b><span>Apps tracked</span></div><div class="stat"><b>${counts.done}</b><span>Completed in ${esc(env)}</span></div><div class="stat"><b>${counts.blocked}</b><span>Blocked</span></div>`;
+  if(!D.apps.length){$('#appList').innerHTML='<div class="empty-state"><b>No apps tracked yet</b>Add an app to start attaching Jenkins jobs, GitHub files, helper links and migration status.</div>';return}
+  if(!list.length){$('#appList').innerHTML='<div class="empty-state"><b>No matching apps</b>Try another search term or clear the status filter.</div>';return}
+  const fileChip=(a,s)=>{const u=L(a,s),br=u?branchGuess(u):'',tag=repoTag(a,s);return u?`<span class="repo-chip"><button class="repo-main has-link" data-act="file" data-app="${esc(a.name)}" data-slot="${esc(s)}" title="${esc(u)}">${esc(s)}</button><button class="repo-menu" data-act="fmenu" data-app="${esc(a.name)}" data-slot="${esc(s)}" aria-label="${esc(s)} options">⋯</button></span>${br?`<div class="branch">⌁ ${esc(br)}${tag?' · '+esc(tag):''}</div>`:tag?`<div class="branch">${esc(tag)}</div>`:''}`:`<button class="empty-link" data-act="setLink" data-app="${esc(a.name)}" data-slot="${esc(s)}">＋ Add ${esc(s)}</button>`};
+  $('#appList').innerHTML=list.map(a=>{ensureApp(a);const n=esc(a.name),status=st(a);return `<article class="app-card">
+    <div class="app-head"><div class="app-title"><strong>${n}</strong><div class="app-meta">${a.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+    <div class="status-wrap"><label for="st-${esc(a.name)}">Status</label><select id="st-${esc(a.name)}" data-st="${n}">${D.statuses.map(s=>`<option value="${esc(s)}" ${s===status?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+    <button class="icon-btn" data-act="amenu" data-app="${n}" aria-label="${n} options">⋯</button></div>
+    <div class="app-body"><div class="sections">
+      <section class="section"><div class="section-head"><h3>Jenkins job</h3><small>${L(a,'Job')?'Job linked':'Not linked'}</small></div><div class="repo-row">${L(a,'Job')?`<span class="repo-chip"><button class="repo-main has-link" data-act="job" data-app="${n}" title="${esc(L(a,'Job'))}">Open job</button><button class="repo-menu" data-act="fmenu" data-app="${n}" data-slot="Job" aria-label="Jenkins options">⋯</button></span>`:`<button class="empty-link" data-act="setLink" data-app="${n}" data-slot="Job">＋ Add Jenkins job URL</button>`}</div>
+        <div class="jenkins-tools"><div class="build-field"><label for="bn-${n}">Build #</label><input id="bn-${n}" type="text" inputmode="numeric" data-bn="${n}" value="${esc(a.bn[env]||'lastBuild')}" placeholder="lastBuild" aria-label="Build number for ${n}"></div><button class="btn secondary" data-act="console" data-app="${n}" ${L(a,'Job')?'':'disabled'}>View console</button></div>
+      </section>
+      ${GROUPS.map((g,i)=>`<section class="section"><div class="section-head"><h3>${g[0]}</h3><small>${g.length-1} link slots</small></div><div class="repo-row">${g.slice(1).map(s=>`<div>${fileChip(a,s)}</div>`).join('')}</div></section>`).join('')}
+      <section class="section wide"><div class="section-head"><h3>Helper links</h3><small>Custom bookmarks for this app</small></div><div class="helper-list">${a.helpers.map((h,i)=>`<span class="helper"><button data-act="helper" data-app="${n}" data-i="${i}" title="${esc(h.url)}">${esc(h.name||'Untitled link')}</button><button class="remove" data-act="hmenu" data-app="${n}" data-i="${i}" aria-label="Edit or remove ${esc(h.name)}">⋯</button></span>`).join('')}<button class="helper-add" data-act="addHelper" data-app="${n}">＋ Add helper link</button></div></section>
+    </div><div class="notes-row"><label for="no-${n}">Notes</label><input id="no-${n}" data-no="${n}" value="${esc(a.no[env]||'')}" placeholder="Environment-specific notes…"></div></div>
+  </article>`}).join('');
+}
+
+const pop=$('#pop');
+function hide(){pop.classList.remove('on');pop.innerHTML='';pop.onclick=null;}
+function place(el){const r=el.getBoundingClientRect();pop.classList.add('on');const w=pop.offsetWidth,h=pop.offsetHeight;let left=Math.max(8,Math.min(r.left,innerWidth-w-8));let top=r.bottom+5;if(top+h>innerHeight-8)top=Math.max(8,r.top-h-5);pop.style.left=left+'px';pop.style.top=top+'px';}
+function menu(el,items){pop.innerHTML=items.map((it,i)=>it===null?'<div class="menu-sep"></div>':`<button class="menu-item ${it.danger?'danger':''}" data-mi="${i}">${it.icon?`<span>${it.icon}</span>`:''}<span>${esc(it.label)}</span></button>`).join('');pop.onclick=e=>{const b=e.target.closest('[data-mi]');if(b){const it=items[Number(b.dataset.mi)];if(it){hide();it.run()}}};place(el)}
+function form(el,title,fields,ok,opts={}){
+  pop.innerHTML=`<form><h3>${esc(title)}</h3>${fields.map((f,i)=>`<label>${esc(f[0])}<input data-f="${i}" type="${f[2]||'text'}" value="${esc(f[1]||'')}" placeholder="${esc(f[3]||'')}"></label>`).join('')}
+    ${opts.link?`<div class="preview" id="linkPreview">Paste a GitHub file URL to preview its repository, branch and path.</div><label class="inline-check"><input type="checkbox" id="allEnv" ${opts.allEnv?'checked':''}> Use this link in all environments</label>`:''}
+    <div class="form-actions"><button type="button" class="btn secondary" data-x>Cancel</button><button type="button" class="btn" data-save>Save</button></div></form>`;
+  const f=pop.querySelector('form');
+  const values=()=>[...f.querySelectorAll('[data-f]')].map(i=>i.value.trim());
+  const submit=()=>{
+    const v=values();
+    if(!v[0]){f.querySelector('[data-f="0"]')?.focus();toastMessage('Please enter a name or URL before saving.');return;}
+    try{
+      const result=ok(v,!!$('#allEnv')?.checked);
+      if(result===false)return;
+      hide();
+    }catch(err){toastMessage('Could not save: '+(err?.message||String(err)));}
+  };
+  const preview=()=>{if(!opts.link)return;const u=f.querySelector('[data-f="0"]').value.trim(),g=parseGH(u);$('#linkPreview').textContent=g?`GitHub · ${g.owner}/${g.repo} · branch ${D.br[u]||g.rest[0]||'(not detected)'} · ${g.rest.slice(1).join('/')||'(file path not detected)'}`:'Not a recognized GitHub file URL. It will still be saved as a regular link.'};
+  f.addEventListener('input',preview);preview();
+  pop.onclick=e=>{if(e.target.closest('[data-x]'))hide();};
+  f.querySelector('[data-save]').addEventListener('click',submit);
+  f.addEventListener('submit',e=>{e.preventDefault();submit();});
+  place(el);f.querySelector('input')?.focus();
+}
+document.addEventListener('mousedown',e=>{if(!pop.contains(e.target)&&!e.target.closest('#pop'))hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();cancelCmp();closeDrawer()}});
+const normalUrl=u=>/^https?:\/\//i.test(u)?u:'https://'+u;
+function setLink(el,a,s){const old=L(a,s),oldTag=repoTag(a,s);form(el,`${a.name} · ${s} · ${env.toUpperCase()}`,[['URL',old,'text','https://…'],['Repo tag / deployed name (optional)',oldTag,'text','e.g. deployed-service-name']],([u,tag],all)=>{if(!u)return;u=normalUrl(u);(all?ENVS.map(x=>x.id):[env]).forEach(x=>{a.links[s+'|'+x]=u;if(tag)a.repoTags[s+'|'+x]=tag;else delete a.repoTags[s+'|'+x]});save();render()},{link:true});}
+function fileClick(a,s){const u=L(a,s);if(!u)return;if(cmp){const first=cmp;cancelCmp();if(first.u===u)return toastMessage('Choose a different file to compare.');openDiff(first.u,u,first.label,`${a.name} · ${s} · ${env}`);return}if(parseGH(u))openFile(u,`${a.name} · ${s}`,'view');else toastMessage('This link is not a GitHub file URL. Use the link menu to open it in a tab.');}
+function toastMessage(message){const b=$('#banner');$('#bText').textContent=message;$('#bSub').textContent='';b.classList.add('on');b.querySelector('button').textContent='Dismiss';}
+function cancelCmp(){cmp=null;$('#banner').classList.remove('on');$('#banner').querySelector('button').textContent='Cancel comparison'}
+function closeDrawer(){if(editor){try{editor.dispose()}catch(_){}}editor=null;cur=null;$('#drawer').classList.remove('on');$('#foot').classList.remove('on');$('#ed').innerHTML='';}
+function startCompare(u,label){cmp={u,label};$('#bText').textContent='Select the second file';$('#bSub').textContent=`First file: ${label}. Choose another GitHub file in the list to open a side-by-side comparison.`;$('#banner').classList.add('on');$('#banner').querySelector('button').textContent='Cancel comparison'}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-env],[data-act],[data-mode],[data-view]');if(!t)return;const a=t.dataset.app?A(t.dataset.app):null,s=t.dataset.slot,act=t.dataset.act;
+  if(t.dataset.env){env=t.dataset.env;ls.set('mig:env',env);render();return}
+  if(t.dataset.view){listView=t.dataset.view;ls.set('mig:view',listView);render();return}
+  if(t.dataset.mode){setMode(t.dataset.mode);return}
+  if(act==='file'){fileClick(a,s)}
+  else if(act==='setLink'){setLink(t,a,s)}
+  else if(act==='job'){const u=L(a,'Job');if(u)openUrl(u)}
+  else if(act==='fmenu'){const u=L(a,s),gh=parseGH(u),items=[];if(s!=='Job'&&gh){items.push({label:'View file',icon:'◉',run:()=>openFile(u,`${a.name} · ${s}`,'view')},{label:'Edit file',icon:'✎',run:()=>openFile(u,`${a.name} · ${s}`,'edit')},{label:'Compare with another file…',icon:'⇄',run:()=>startCompare(u,`${a.name} · ${s} · ${env}`)});items.push(null)}items.push({label:s==='Job'?'Open Jenkins job':'Open link in new tab',icon:'↗',run:()=>openUrl(u)},{label:'Copy URL',icon:'⧉',run:()=>copyText(u)},{label:'Change URL / repo tag',icon:'✎',run:()=>setLink(t,a,s)},{label:'Remove link',icon:'×',danger:true,run:()=>{delete a.links[s+'|'+env];delete a.repoTags[s+'|'+env];save();render()}});menu(t,items)}
+  else if(act==='console'){const j=L(a,'Job');if(!j)return setLink(t,a,'Job');const b=(a.bn[env]||'lastBuild').trim()||'lastBuild';openConsole(`${j.replace(/\/+$/,'')}/${encodeURIComponent(b)}/consoleText`,`${a.name} · Jenkins build ${b}`)}
+  else if(act==='helper'){const h=a.helpers[Number(t.dataset.i)];if(h)openUrl(h.url)}
+  else if(act==='hmenu'){const i=Number(t.dataset.i),h=a.helpers[i];if(!h)return;menu(t,[{label:'Open helper link',icon:'↗',run:()=>openUrl(h.url)},{label:'Edit name or URL',icon:'✎',run:()=>form(t,'Edit helper link',[['Name',h.name],['URL',h.url,'text']],([n,u])=>{if(n&&u){a.helpers[i]={name:n,url:normalUrl(u)};save();render()}})},{label:'Remove helper link',icon:'×',danger:true,run:()=>{a.helpers.splice(i,1);save();render()}}])}
+  else if(act==='addHelper')form(t,'Add helper link',[['Link name',''],['URL','','text','https://…']],([n,u])=>{if(n&&u){a.helpers.push({name:n,url:normalUrl(u)});save();render()}})
+  else if(act==='addApp')form(t,'Add app',[['App / repository name',''],['App tags (comma-separated, optional)','']],([n,tg])=>{
+    if(!n){toastMessage('Enter an app or repository name.');return false;}
+    if(A(n)){toastMessage(`An app named “${n}” already exists. Choose a different name.`);return false;}
+    const a={name:n,tags:tg.split(',').map(x=>x.trim()).filter(Boolean),links:{},helpers:[],st:{},no:{},bn:{},repoTags:{}};
+    D.apps.push(a);save();render();toastMessage(`${n} added successfully.`);return true;
+  })
+  else if(act==='amenu')menu(t,[{label:'Edit app name and tags',icon:'✎',run:()=>form(t,`Edit ${a.name}`,[['App name',a.name],['Tags, comma-separated',a.tags.join(', ')]],([n,tg])=>{if(n){a.name=n;a.tags=tg.split(',').map(x=>x.trim()).filter(Boolean);save();render()}})},{label:'Add helper link',icon:'＋',run:()=>t.closest('.app-card').querySelector('[data-act="addHelper"]').click()},{label:'Remove app',icon:'×',danger:true,run:()=>{if(confirm(`Remove ${a.name} and its tracker data?`)){D.apps=D.apps.filter(x=>x!==a);save();render()}}}])
+  else if(act==='settings'){showSettings()}
+  else if(act==='saveSet'){saveSettings()}
+  else if(act==='cancelSettings')$('#dSet').close()
+  else if(act==='cancelCmp'){cancelCmp()}
+  else if(act==='closeDrawer')closeDrawer();
+});
+function openUrl(u){const w=window.open(u,'_blank','noopener');if(!w)toastMessage('The browser blocked the new tab. Allow pop-ups for this local dashboard.')}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toastMessage('URL copied to clipboard.')}catch(_){toastMessage('Clipboard access was blocked by the browser.')}}
+$('#appList').addEventListener('change',e=>{const d=e.target.dataset;if(d.st){A(d.st).st[env]=e.target.value;save();render()}});
+$('#appList').addEventListener('input',e=>{const d=e.target.dataset;if(d.no){A(d.no).no[env]=e.target.value;save()}if(d.bn){A(d.bn).bn[env]=e.target.value;save()}});
+$('#appList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.bn){e.preventDefault();e.target.closest('.jenkins-tools').querySelector('[data-act="console"]').click()}});
+$('#q').oninput=render;$('#fs').onchange=render;
+function showSettings(){$('#sTok').value=tok();$('#sRem').checked=!!ls.get('gh');$('#sSt').value=D.statuses.join('\n');$('#dSet').showModal()}
+function saveSettings(){const v=$('#sTok').value.trim();try{if(v)sessionStorage.setItem('gh',v);else sessionStorage.removeItem('gh')}catch(_){}ls.set('gh',$('#sRem').checked&&v?v:null);const sts=$('#sSt').value.split('\n').map(x=>x.trim()).filter(Boolean);if(sts.length)D.statuses=sts;for(const a of D.apps){for(const e of ENVS){if(a.st[e.id]&&!D.statuses.includes(a.st[e.id]))a.st[e.id]=D.statuses[0]}}save();$('#dSet').close();render()}
+
+/* GitHub REST API + Monaco editor. Files open read-only first; Edit is always explicit. */
+const H=()=>{const t=tok();return{Accept:'application/vnd.github+json',...(t?{Authorization:'Bearer '+t}:{})}};
+async function gh(api,path,opt={}){const r=await fetch(api+path,{...opt,headers:{...H(),'Content-Type':'application/json'}});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(`${r.status}: ${j.message||'GitHub request failed'}`);return j}
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob((b||'').replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const enc=t=>{let s='';new TextEncoder().encode(t).forEach(b=>s+=String.fromCharCode(b));return btoa(s)};
+async function getFile(u){const g=parseGH(u);if(!g)throw Error('This is not a GitHub file URL. Expected a URL shaped like github.com/owner/repo/blob/branch/path.');
+  for(let k=1;k<g.rest.length;k++){const branch=g.rest.slice(0,k).join('/'),path=g.rest.slice(k).join('/');if(!path)continue;
+    const endpoint=`${g.api}/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}/contents/${path.split('/').map(encodeURIComponent).join('/')}?ref=${encodeURIComponent(branch)}`;
+    const r=await fetch(endpoint,{headers:H()});if(r.status===404)continue;const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(`${r.status}: ${j.message||'Unable to read file'}`);if(Array.isArray(j))throw Error('The selected URL points to a folder, not a file.');
+    D.br[u]=branch;save();render();return{...g,u,branch,path,sha:j.sha,text:dec(j.content)}
+  }throw Error(tok()?'File not found. Check the URL, branch, path, and token repository access.':'Add a GitHub token in Settings to load files in the editor.');}
+let mP;function monacoLoad(){return mP||=new Promise((res,rej)=>{const base='https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.45.0/min';window.MonacoEnvironment={getWorkerUrl:()=>`data:text/javascript;charset=utf-8,${encodeURIComponent(`self.MonacoEnvironment={baseUrl:'${base}/'};importScripts('${base}/vs/base/worker/workerMain.js');`)}`};const s=document.createElement('script');s.src=base+'/vs/loader.min.js';s.onerror=()=>rej(Error('Could not load the Monaco editor. Check your internet connection or CDN access.'));s.onload=()=>{try{window.require.config({paths:{vs:base+'/vs'}});window.require(['vs/editor/editor.main'],()=>res(window.monaco),rej)}catch(e){rej(e)}};document.head.appendChild(s)})}
+const lang=p=>({yml:'yaml',yaml:'yaml',json:'json',groovy:'groovy',gradle:'groovy',xml:'xml',sh:'shell',properties:'ini',py:'python',js:'javascript',ts:'typescript',tsx:'typescript',jsx:'javascript',md:'markdown',tf:'hcl',hcl:'hcl',sql:'sql',html:'html',css:'css',toml:'ini'})[p.split('.').pop().toLowerCase()]||(/jenkinsfile/i.test(p)?'groovy':'plaintext');
+async function drawer(title,sub,web,diff){closeDrawer();$('#dT').textContent=title;$('#dS').textContent=sub;$('#dW').href=web||'#';$('#dW').textContent='GitHub ↗';$('#modes').style.display=diff?'none':'flex';$('#foot').classList.remove('on');$('#drawer').classList.add('on');$('#ed').innerHTML='<div style="padding:18px;color:var(--muted);font-size:13px">Loading…</div>';const m=await monacoLoad();$('#ed').innerHTML='';const dark=matchMedia('(prefers-color-scheme: dark)').matches;m.editor.setTheme(dark?'vs-dark':'vs');return m}
+async function openFile(u,title,md){try{activeDrawerType='file';const m=await drawer(title,'Loading repository file…',u,false),f=await getFile(u);cur=f;$('#dS').textContent=`${f.owner}/${f.repo} · ${f.branch} · ${f.path}`;editor=m.editor.create($('#ed'),{value:f.text,language:lang(f.path),automaticLayout:true,readOnly:true,theme:matchMedia('(prefers-color-scheme: dark)').matches?'vs-dark':'vs',minimap:{enabled:false},fontSize:matchMedia('(max-width: 850px)').matches?12:13,lineNumbers:'on',renderWhitespace:'selection',wordWrap:'off',scrollBeyondLastLine:false,padding:{top:12,bottom:12},fontLigatures:true});$('#cm').value=`${title}: update for ${env} migration` ;$('#nb').value=`migration/${title.split(' · ')[0].toLowerCase().replace(/[^a-z0-9-]+/g,'-')}-${env}-${Date.now().toString(36)}`;setMode(md)}catch(e){$('#ed').innerHTML=`<div class="err" style="padding:18px;font-size:13px">${esc(e.message)}</div>`;$('#dS').textContent='Unable to open file';}}
+async function openDiff(u1,u2,l1,l2){try{activeDrawerType='diff';const m=await drawer('File comparison','Left: first file · Right: second file',u1,true),[a,b]=await Promise.all([getFile(u1),getFile(u2)]);$('#dS').textContent=`${a.repo}@${a.branch}/${a.path}  ↔  ${b.repo}@${b.branch}/${b.path}`;editor=m.editor.createDiffEditor($('#ed'),{readOnly:true,automaticLayout:true,renderSideBySide:!matchMedia('(max-width: 850px)').matches,enableSplitViewResizing:true,originalEditable:false,fontSize:matchMedia('(max-width: 850px)').matches?11:13,minimap:{enabled:false},scrollBeyondLastLine:false});editor.setModel({original:m.editor.createModel(a.text,lang(a.path)),modified:m.editor.createModel(b.text,lang(b.path))})}catch(e){$('#ed').innerHTML=`<div class="err" style="padding:18px;font-size:13px">${esc(e.message)}</div>`}}
+function setMode(md){mode=md;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active',b.dataset.mode===md));editor?.updateOptions?.({readOnly:md!=='edit'});$('#foot').classList.toggle('on',md==='edit');$('#cBtn').style.display=env==='prod'?'none':'';$('#fm').textContent=env==='prod'?'Use a pull request for production changes.':''}
+function openConsole(u,title){closeDrawer();activeDrawerType='console';$('#dT').textContent=title;$('#dS').textContent=u;$('#modes').style.display='none';$('#foot').classList.remove('on');$('#dW').href=u;$('#dW').textContent='Open raw console ↗';$('#ed').innerHTML=`<iframe id="consoleFrame" title="Jenkins console output" referrerpolicy="no-referrer" src="${esc(u)}"></iframe><button id="consoleFallback" class="btn secondary" type="button">Open in new tab ↗</button>`;$('#drawer').classList.add('on');$('#consoleFallback').onclick=()=>openUrl(u)}
+async function commit(pr){const f=cur;if(!f||!editor)return;const base=`/repos/${encodeURIComponent(f.owner)}/${encodeURIComponent(f.repo)}`,msg=$('#cm').value.trim()||'Update '+f.path,body={message:msg,content:enc(editor.getValue()),sha:f.sha};$('#fm').textContent=pr?'Creating pull request…':'Committing…';
+  try{if(!pr){const r=await gh(f.api,`${base}/contents/${f.path.split('/').map(encodeURIComponent).join('/')}`,{method:'PUT',body:JSON.stringify({...body,branch:f.branch})});f.sha=r.content.sha;$('#fm').innerHTML=`Committed to ${esc(f.branch)}. <a target="_blank" rel="noopener noreferrer" href="${esc(r.commit.html_url)}">View commit ↗</a>`}
+    else{const nb=$('#nb').value.trim();if(!nb)throw Error('Enter a branch name.');const ref=await gh(f.api,`${base}/git/ref/heads/${f.branch.split('/').map(encodeURIComponent).join('/')}`);await gh(f.api,`${base}/git/refs`,{method:'POST',body:JSON.stringify({ref:'refs/heads/'+nb,sha:ref.object.sha})});await gh(f.api,`${base}/contents/${f.path.split('/').map(encodeURIComponent).join('/')}`,{method:'PUT',body:JSON.stringify({...body,branch:nb})});const p=await gh(f.api,`${base}/pulls`,{method:'POST',body:JSON.stringify({title:msg,head:nb,base:f.branch})});$('#fm').innerHTML=`Pull request created. <a target="_blank" rel="noopener noreferrer" href="${esc(p.html_url)}">Open PR #${p.number} ↗</a>`}}
+  catch(e){$('#fm').innerHTML=`<span class="err">Save failed: ${esc(e.message)}</span>`}}
+$('#cBtn').onclick=()=>commit(false);$('#pBtn').onclick=()=>commit(true);
+$('#drawer').addEventListener('click',e=>{if(e.target===$('#drawer'))closeDrawer()});
+render();
+</script>
+</body>
+</html>
