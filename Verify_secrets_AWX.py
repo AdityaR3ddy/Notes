@@ -20,4 +20,4 @@ for e in json.load(open(os.environ["FINGERPRINTS"])):
     problems += 1 if wrong else 0
     print("MISMATCH" if wrong else "OK", e["name"], ",".join(wrong))
 print("DONE: %d credentials checked, %d with problems" % (total, problems))
-#123
+#123  
