@@ -20,3 +20,4 @@ for e in json.load(open(os.environ["CREATOR_MAP"])):
     qs = MODELS[e["model"]].objects.filter(pk=e["id"])
     n = qs.update(**upd) if upd else 0
     print(e["model"], e["id"], e.get("name"), "updated" if n else "skipped")
+#1234
